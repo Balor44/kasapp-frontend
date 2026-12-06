@@ -469,7 +469,7 @@ export default function KasappLanding() {
           <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-1">
             Email: <a href="mailto:admin@mykasapp.com" className="underline">admin@mykasapp.com</a> | Phone: +234 703 155 1438
           </p>
-          <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-3">RC Number: 9775696</p>
+          <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-3">Business Name Registration No. 9775696</p>
           <p className="text-[10px] text-gray-400 dark:text-[#5B6871]">
             © 2026 Kasapp Technologies. All rights reserved.
           </p>
