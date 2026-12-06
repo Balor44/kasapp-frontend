@@ -7,10 +7,8 @@ import {
 import { BlockDAGWatermark } from './components/BlockDAGAnimation';
 import kasappLogo from './kasapp-logo.jpg';
 
-
 const BOT_PHONE_NUMBER = import.meta.env.VITE_WHATSAPP_BOT_NUMBER || '2348000000000';
 const API_BASE = import.meta.env.VITE_API_URL || 'https://kasapp2-production.up.railway.app/api';
-
 
 export default function KasappLanding() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -20,14 +18,12 @@ export default function KasappLanding() {
   const [copied, setCopied] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
-
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [buyEmail, setBuyEmail] = useState('');
   const [buyPhone, setBuyPhone] = useState('');
   const [buyAmount, setBuyAmount] = useState<number | ''>(3000);
   const [amountError, setAmountError] = useState('');
   const [isInitializing, setIsInitializing] = useState(false);
-
 
   useEffect(() => {
     if (isDarkMode) {
@@ -37,11 +33,9 @@ export default function KasappLanding() {
     }
   }, [isDarkMode]);
 
-
   const openWhatsAppDirect = () => {
     window.open(`https://wa.me/${BOT_PHONE_NUMBER}`, '_blank');
   };
-
 
   const handlePurchaseVoucher = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +43,6 @@ export default function KasappLanding() {
       setAmountError('Please enter a valid amount of at least ₦3,000.');
       return;
     }
-
 
     setIsInitializing(true);
     try {
@@ -66,7 +59,6 @@ export default function KasappLanding() {
         }),
       });
 
-
       const data = await res.json();
       if (res.ok && data.payment_url) {
         window.location.href = data.payment_url;
@@ -79,7 +71,6 @@ export default function KasappLanding() {
       setIsInitializing(false);
     }
   };
-
 
   const joinWaitlist = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -104,7 +95,6 @@ export default function KasappLanding() {
     }
   };
 
-
   const copyInviteLink = () => {
     if (typeof window !== 'undefined') {
       navigator.clipboard.writeText(window.location.origin);
@@ -112,7 +102,6 @@ export default function KasappLanding() {
       setTimeout(() => setCopied(false), 2000);
     }
   };
-
 
   if (status === 'success') {
     return (
@@ -130,7 +119,6 @@ export default function KasappLanding() {
             ← Back to Home
           </button>
         </header>
-
 
         <main className="relative z-10 container mx-auto px-6 py-12 max-w-xl text-center">
           <div className="bg-white/95 dark:bg-[#111B21]/95 backdrop-blur-md p-8 md:p-12 rounded-3xl border border-gray-200 dark:border-[#202C33] shadow-xl flex flex-col items-center">
@@ -161,14 +149,13 @@ export default function KasappLanding() {
     );
   }
 
-
   return (
     <div className="min-h-screen bg-[#FBFBFB] dark:bg-[#0B141A] text-[#111827] dark:text-[#E9EDEF] font-sans antialiased selection:bg-[#70C7BA] selection:text-white transition-colors duration-300">
-     
+
       {/* NAVIGATION BAR */}
       <header className="sticky top-0 z-40 bg-[#FBFBFB]/90 dark:bg-[#0B141A]/90 backdrop-blur-md border-b border-gray-100/80 dark:border-[#202C33] transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-         
+
           <div className="flex items-center gap-3">
             <img src={kasappLogo} alt="Kasapp Icon" className="w-10 h-10 rounded-full object-cover mix-blend-multiply dark:mix-blend-normal dark:bg-white dark:p-0.5 shadow-sm border border-gray-200 dark:border-transparent" />
             <div className="flex flex-col justify-center">
@@ -177,13 +164,11 @@ export default function KasappLanding() {
             </div>
           </div>
 
-
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-[#8696A0]">
             <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">Features</button>
             <button onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">How it Works</button>
             <button onClick={() => document.getElementById('security')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">Security</button>
           </nav>
-
 
           <div className="hidden md:flex items-center gap-3">
             <button
@@ -193,7 +178,6 @@ export default function KasappLanding() {
               {isDarkMode ? <Sun size={16} className="text-[#E9EDEF]" /> : <Moon size={16} className="text-gray-800" />}
             </button>
 
-
             <button onClick={() => setShowBuyModal(true)} className="text-sm font-semibold text-gray-700 dark:text-[#E9EDEF] hover:text-gray-900 dark:hover:text-white px-3.5 py-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#202C33] transition-all">
               Buy Voucher
             </button>
@@ -201,7 +185,6 @@ export default function KasappLanding() {
               <Send size={14} /> Start on WhatsApp
             </button>
           </div>
-
 
           <div className="md:hidden flex items-center gap-4">
              <button
@@ -215,7 +198,6 @@ export default function KasappLanding() {
             </button>
           </div>
         </div>
-
 
         {/* Mobile Menu */}
         {menuOpen && (
@@ -234,23 +216,20 @@ export default function KasappLanding() {
         )}
       </header>
 
-
       {/* HERO SECTION */}
       <section className="relative w-full overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none">
           <BlockDAGWatermark />
         </div>
 
-
         <div className="relative z-10 max-w-6xl mx-auto px-6 pt-12 pb-20 lg:pt-16 lg:pb-32">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-           
+
             <div className="lg:col-span-6 space-y-7">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B]/30 border border-[#25D366]/30 dark:border-[#005C4B] text-[#075E54] dark:text-[#25D366] text-xs font-semibold uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
                 Instant Payments. Inside WhatsApp.
               </div>
-
 
               <h1 className="text-5xl sm:text-6xl font-extrabold text-gray-950 dark:text-white tracking-tight leading-[1.08]">
                 Your money, <br />
@@ -258,12 +237,10 @@ export default function KasappLanding() {
                 already <span className="text-[#22C55E] dark:text-[#25D366]">chat.</span>
               </h1>
 
-
               <p className="text-lg text-gray-600 dark:text-[#8696A0] font-normal max-w-md leading-relaxed">
                 Send funds. Buy airtime. Pay bills. <br />
                 All directly from WhatsApp.
               </p>
-
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <button onClick={openWhatsAppDirect} className="bg-black dark:bg-[#25D366] hover:bg-gray-800 dark:hover:bg-[#1DA851] text-white dark:text-[#111B21] font-semibold px-7 py-3.5 rounded-xl flex items-center gap-2.5 shadow-md transition-all">
@@ -273,7 +250,6 @@ export default function KasappLanding() {
                   Buy Voucher <ArrowRight size={16} />
                 </button>
               </div>
-
 
               <div className="mt-4 pt-6 border-t border-gray-200/80 dark:border-[#202C33] max-w-md">
                 <p className="text-xs font-bold text-gray-500 dark:text-[#8696A0] mb-2 uppercase tracking-wider">Join early access testing</p>
@@ -302,14 +278,13 @@ export default function KasappLanding() {
               </div>
             </div>
 
-
             {/* Right Hero: WhatsApp CSS Mockup */}
             <div className="lg:col-span-6 flex justify-center relative pointer-events-none">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full border border-[#22C55E]/10 dark:border-[#25D366]/5 -z-10"></div>
-             
+
               <div className="w-[320px] sm:w-[340px] bg-white dark:bg-[#111B21] rounded-[3rem] p-3.5 shadow-2xl border-4 border-gray-900 dark:border-[#222E35] ring-1 ring-gray-950/5 relative z-20 transition-colors">
                 <div className="bg-[#EFEAE2] dark:bg-[#0B141A] rounded-[2.3rem] overflow-hidden flex flex-col h-[520px] border border-gray-200/50 dark:border-[#2A3942] transition-colors">
-                 
+
                   {/* Mockup Header */}
                   <div className="bg-[#075E54] dark:bg-[#202C33] text-white px-4 py-3.5 flex items-center justify-between shadow-sm transition-colors">
                     <div className="flex items-center gap-3">
@@ -321,7 +296,6 @@ export default function KasappLanding() {
                     </div>
                     <div className="text-white/80 dark:text-[#8696A0] text-xs">⋮</div>
                   </div>
-
 
                   {/* Mockup Chat Body */}
                   <div className="p-4 flex-1 space-y-3.5 overflow-y-auto font-sans text-xs">
@@ -352,7 +326,6 @@ export default function KasappLanding() {
                     </div>
                   </div>
 
-
                   {/* Mockup Input */}
                   <div className="p-2.5 bg-[#F0F2F5] dark:bg-[#202C33] flex items-center gap-2 border-t border-gray-200 dark:border-[#202C33] transition-colors">
                     <div className="flex-1 bg-white dark:bg-[#2A3942] rounded-full px-3.5 py-1.5 text-[11px] text-gray-400 dark:text-[#8696A0] flex items-center justify-between shadow-inner transition-colors">
@@ -367,7 +340,6 @@ export default function KasappLanding() {
           </div>
         </div>
       </section>
-
 
       {/* FEATURES GRID */}
       <section id="features" className="max-w-6xl mx-auto px-6 py-20 border-t border-gray-100 dark:border-[#202C33] relative z-10 bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
@@ -398,7 +370,6 @@ export default function KasappLanding() {
           </div>
         </div>
       </section>
-
 
       {/* HOW IT WORKS */}
       <section id="how-it-works" className="max-w-6xl mx-auto px-6 py-20 border-t border-gray-100 dark:border-[#202C33] bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
@@ -431,21 +402,20 @@ export default function KasappLanding() {
         </div>
       </section>
 
-
       {/* SECURITY SECTION */}
       <section id="security" className="max-w-6xl mx-auto px-6 py-20 border-t border-gray-100 dark:border-[#202C33] bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
         <div className="bg-white dark:bg-[#111B21] p-8 sm:p-12 rounded-3xl border border-gray-200 dark:border-[#202C33] shadow-sm transition-colors">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-3">
               <span className="text-xs font-bold tracking-wider text-[#22C55E] dark:text-[#25D366] uppercase">Your Money. Your Control.</span>
-              <h2 className="text-3xl font-extrabold text-gray-950 dark:text-white">Bank-Grade Security.</h2>
-              <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">Advanced encryption ensures your funds are always secure and under your control.</p>
+              <h2 className="text-3xl font-extrabold text-gray-950 dark:text-white">Built for Security.</h2>
+              <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">Encryption and PIN protection help keep your funds secure and under your control.</p>
             </div>
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-5 rounded-2xl bg-gray-50 dark:bg-[#202C33] border border-gray-100 dark:border-transparent transition-colors">
                 <Lock size={18} className="text-[#22C55E] dark:text-[#25D366] mb-3" />
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Fully Secured</h4>
-                <p className="text-[11px] text-gray-500 dark:text-[#8696A0] mt-1.5 leading-relaxed">Your transactions are protected with military-grade encryption.</p>
+                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Encrypted</h4>
+                <p className="text-[11px] text-gray-500 dark:text-[#8696A0] mt-1.5 leading-relaxed">Your transactions are encrypted in transit.</p>
               </div>
               <div className="p-5 rounded-2xl bg-gray-50 dark:bg-[#202C33] border border-gray-100 dark:border-transparent transition-colors">
                 <Key size={18} className="text-[#22C55E] dark:text-[#25D366] mb-3" />
@@ -461,7 +431,6 @@ export default function KasappLanding() {
           </div>
         </div>
       </section>
-
 
       {/* BOTTOM CTA BANNER */}
       <section className="max-w-6xl mx-auto px-6 pb-20 bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
@@ -481,35 +450,31 @@ export default function KasappLanding() {
         </div>
       </section>
 
-
       {/* FOOTER */}
       <footer className="border-t border-gray-200 dark:border-[#202C33] pt-12 pb-8 bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-[#8696A0]">
-            <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Docs</a>
-            <a href="https://x.com/kasapp" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Community</a>
-            <a href="/privacy-policy.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Privacy Policy</a>
-          </div>
+        <div className="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-center gap-4 text-sm text-gray-500 dark:text-[#8696A0]">
+          <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Docs</a>
+          <a href="https://x.com/kasapp" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Community</a>
+          <a href="/privacy-policy.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Privacy Policy</a>
+          <a href="/terms.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Terms of Service</a>
+          <a href="mailto:admin@mykasapp.com" className="hover:text-gray-900 dark:hover:text-white font-medium">Contact</a>
         </div>
-
 
         {/* META-COMPLIANT BUSINESS FOOTER */}
         <div className="max-w-6xl mx-auto px-6 mt-8 pt-8 border-t border-gray-200/60 dark:border-[#202C33]/60 flex flex-col items-center text-center">
-          <div className="mb-2">
-            <span className="font-bold text-gray-900 dark:text-white text-sm tracking-wide">KASAPP TECHNOLOGIES</span>
-          </div>
+          <span className="font-bold text-gray-900 dark:text-white text-sm tracking-wide mb-2">Kasapp Technologies</span>
+          <address className="not-italic text-xs text-gray-500 dark:text-[#8696A0] mb-1">
+            No 6, Asata Close, Housing Estate, Enugu, Enugu State, Nigeria
+          </address>
           <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-1">
-            No 6, Asata Close, Housing estate, Enugu, ENUGU STATE, NIGERIA
+            Email: <a href="mailto:admin@mykasapp.com" className="underline">admin@mykasapp.com</a> | Phone: +234 703 155 1438
           </p>
-          <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-3">
-            Phone: +234 703 155 1438
-          </p>
+          <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-3">RC Number: 9775696</p>
           <p className="text-[10px] text-gray-400 dark:text-[#5B6871]">
-            © 2026 Kasapp Technologies Ltd. All rights reserved.
+            © 2026 Kasapp Technologies. All rights reserved.
           </p>
         </div>
       </footer>
-
 
       {/* ONLINE BUY VOUCHER MODAL */}
       {showBuyModal && (
@@ -526,7 +491,6 @@ export default function KasappLanding() {
               </div>
             </div>
             <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-5 text-center">Pay via Card or Bank Transfer to generate a redeemable funding voucher code.</p>
-
 
             <form onSubmit={handlePurchaseVoucher} className="flex flex-col gap-5">
               {/* Amount Selection */}
@@ -563,7 +527,6 @@ export default function KasappLanding() {
                 {amountError && <p className="text-[10px] text-red-500 mt-1.5 font-bold">{amountError}</p>}
               </div>
 
-
               {/* User Details */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -590,7 +553,6 @@ export default function KasappLanding() {
                 </div>
               </div>
 
-
               <button
                 type="submit"
                 disabled={isInitializing || (buyAmount !== '' && buyAmount < 3000)}
@@ -605,5 +567,3 @@ export default function KasappLanding() {
     </div>
   );
 }
-
-
