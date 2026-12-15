@@ -348,7 +348,7 @@ export default function KasappLanding() {
     );
   }
 
-  const stripItems = ['MTN', 'Airtel', 'Glo', '9mobile', 'Electricity', 'Cable TV', 'Send to a phone number', 'Send to a .kas domain', 'Kaspa-fast settlement'];
+  const stripItems = ['MTN', 'Airtel', 'Glo', '9mobile', 'Electricity', 'Cable TV', 'Send to a phone number', 'Send to a .kas domain', 'Fast Kaspa settlement'];
 
   return (
     <div className="flagship">
@@ -382,7 +382,7 @@ export default function KasappLanding() {
               <span className="word"><span style={{ animationDelay: '.37s' }}>already</span></span><br />
               <span className="word"><span className="serif" style={{ animationDelay: '.47s' }}>chat.</span></span>
             </h1>
-            <p className="lede rv d1">Send funds. Buy airtime. Pay bills. <strong>All directly from WhatsApp and Telegram</strong> — no new app to download, no new password to remember.</p>
+            <p className="lede rv d1">Send funds. Buy airtime. Pay bills. <strong>All directly from WhatsApp and Telegram.</strong> No new app to download. No new password to remember.</p>
             <div className="hero-ctas rv d2">
               <a className="btn btn-wa" href={WA_URL} target="_blank" rel="noopener"><span className="dot" />Start on WhatsApp</a>
               <a className="btn btn-tg" href={TG_URL} target="_blank" rel="noopener"><span className="dot" />Start on Telegram</a>
@@ -390,7 +390,7 @@ export default function KasappLanding() {
             <div className="hero-meta rv d3">
               <span><b>01</b>&nbsp; No download</span>
               <span><b>02</b>&nbsp; PIN protected</span>
-              <span><b>03</b>&nbsp; Kaspa-fast settlement</span>
+              <span><b>03</b>&nbsp; Fast Kaspa settlement</span>
             </div>
             <form className="waitlist rv d3" onSubmit={joinWaitlist}>
               <label htmlFor="wl-phone">Join early access testing</label>
@@ -419,12 +419,12 @@ export default function KasappLanding() {
           <div className="sec-head">
             <div className="rv"><p className="kicker">One chat · Real utility</p>
               <h2>Everything you need,<br />without leaving <span className="serif">the chat.</span></h2></div>
-            <p className="rv d1">Four money jobs, one conversation. Say what you need in plain words — Kasapp confirms with your PIN and settles in seconds.</p>
+            <p className="rv d1">Four money jobs, one conversation. Say what you need in plain words. Kasapp confirms with your PIN and settles in seconds.</p>
           </div>
           <div className="rows">
             {[
-              ['/ 01', 'Send funds', 'Send KAS to a Kaspa address, a .kas domain, or a phone number — to anyone, anywhere, whether they have Kasapp yet or not.', WA_URL],
-              ['/ 02', 'Buy airtime & data', 'MTN, Airtel, Glo, 9mobile. Top up yourself or someone else, instantly, mid-conversation.', WA_URL],
+              ['/ 01', 'Send funds', 'Send KAS to a Kaspa address, a .kas domain, or a phone number. Send to anyone, anywhere, whether they have Kasapp yet or not.', WA_URL],
+              ['/ 02', 'Buy airtime & data', 'MTN, Airtel, Glo, 9mobile. Top up yourself or someone else, instantly, right inside the conversation.', WA_URL],
               ['/ 03', 'Pay bills', 'Electricity, cable TV and other services. Instant payment, zero stress, receipt in the same thread.', WA_URL],
               ['/ 04', 'Fiat ↔ digital balance', 'Move between naira and your digital balance using familiar Nigerian payment rails and funding vouchers.', '#voucher'],
             ].map(([idx, title, body, href]) => (
@@ -445,7 +445,7 @@ export default function KasappLanding() {
           </div>
           <div className="beats">
             <div className="beat rv"><div className="n">one.</div><h3>Open WhatsApp or Telegram</h3><p>No new app download. No complexity. Kasapp lives where your conversations already are.</p><span className="say">“Hi Kasapp”</span></div>
-            <div className="beat rv d1"><div className="n">two.</div><h3>Tell Kasapp what you need</h3><p>Send funds, buy airtime, pay a bill — in your own words, the way you’d text a person.</p><span className="say">“Send 2,500 KAS to John”</span></div>
+            <div className="beat rv d1"><div className="n">two.</div><h3>Tell Kasapp what you need</h3><p>Send funds, buy airtime, pay a bill. Use your own words, the way you would text a person.</p><span className="say">“Send 2,500 KAS to John”</span></div>
             <div className="beat rv d2"><div className="n">three.</div><h3>Confirm with your PIN</h3><p>Kasapp shows the details, you approve, it settles. Receipt lands in the same thread.</p><span className="say">✓ Sent · 2 seconds</span></div>
           </div>
         </div>
@@ -459,7 +459,7 @@ export default function KasappLanding() {
         <div className="wrap">
           <p className="kicker rv">Your money · Your control</p>
           <h2 className="rv">Built for <span className="serif">security,</span><br />quiet about it.</h2>
-          <p className="sub rv d1">Encryption and PIN protection keep your funds secure and under your control — on every transfer, every bill, every top-up.</p>
+          <p className="sub rv d1">Encryption and PIN protection keep your funds secure and under your control on every transfer, every bill and every top up.</p>
           <div className="sec-grid rv d2">
             <div className="sec-cell">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
@@ -471,7 +471,7 @@ export default function KasappLanding() {
             </div>
             <div className="sec-cell">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg>
-              <h3>Protected actions</h3><p>PIN verification on money-out actions, with lockout after repeated wrong attempts.</p>
+              <h3>Protected actions</h3><p>PIN verification whenever money leaves your account, with lockout after repeated wrong attempts.</p>
             </div>
           </div>
         </div>
@@ -482,7 +482,7 @@ export default function KasappLanding() {
           <div className="rv">
             <p className="kicker">Funding vouchers</p>
             <h2>Top up with naira.<br />Spend in <span className="serif">seconds.</span></h2>
-            <p>Buy a funding voucher by card or bank transfer, redeem the code inside WhatsApp or Telegram, and your balance is ready — for sends, airtime, data and bills.</p>
+            <p>Buy a funding voucher by card or bank transfer, redeem the code inside WhatsApp or Telegram, and your balance is ready for sends, airtime, data and bills.</p>
             <div className="amounts" role="group" aria-label="Voucher amount">
               {PRESETS.map((amt) => (
                 <button key={amt} type="button" className={!customSelected && buyAmount === amt ? 'sel' : ''} onClick={() => selectPreset(amt)}>
@@ -515,7 +515,7 @@ export default function KasappLanding() {
           </div>
           <div className="ticket rv d1">
             <div className="t-head"><img src={kasappLogo} alt="" /><span>Kasapp funding voucher</span></div>
-            <div className="t-amt">{buyAmount === '' ? '₦—' : `₦${fmt(buyAmount)}`} <em>→ balance</em></div>
+            <div className="t-amt">{buyAmount === '' ? '₦…' : `₦${fmt(buyAmount)}`} <em>→ balance</em></div>
             <div className="t-rows">
               <div><span>Delivery</span><b>Code, shown once</b></div>
               <div><span>Redeem in</span><b>WhatsApp or Telegram</b></div>

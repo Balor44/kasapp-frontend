@@ -153,7 +153,7 @@ export default function PaymentSuccess() {
             rel="noopener noreferrer"
             className="w-full py-4 px-4 bg-black dark:bg-[#25D366] hover:bg-gray-800 dark:hover:bg-[#1DA851] text-white dark:text-[#111B21] rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-transform"
           >
-            <Send size={18} /> Auto-Redeem on WhatsApp
+            <Send size={18} /> Redeem on WhatsApp
           </a>
           <a
             href="/"
