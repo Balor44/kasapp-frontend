@@ -32,6 +32,13 @@ function PhoneSim() {
   const [balance, setBalance] = useState(48250);
   const runRef = useRef(0);
   const autoRef = useRef(true);
+  const chatRef = useRef<HTMLDivElement>(null);
+
+  // Keep the newest message (incl. balance card) fully in view.
+  useEffect(() => {
+    const el = chatRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [msgs]);
 
   useEffect(() => {
     const t = setInterval(() => setClock(clockNow()), 30000);
@@ -148,7 +155,7 @@ function PhoneSim() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
               </div>
             </div>
-            <div className="chat">
+            <div className="chat" ref={chatRef}>
               <div className="day">Today</div>
               {msgs.map((m, i) => {
                 if (m.kind === 'typing')
@@ -310,10 +317,7 @@ export default function KasappLanding() {
   const brand = (
     <a className="brand" href="#/" onClick={scrollTop} aria-label="Kasapp home">
       <img src={kasappLogo} alt="Kasapp logo" />
-      <span>
-        <span className="name">Kasapp</span>
-        <span className="tag" style={{ display: 'block' }}>Money · Fast · Simple · Private</span>
-      </span>
+      <span className="name">Kasapp</span>
     </a>
   );
 
