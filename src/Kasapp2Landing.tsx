@@ -296,8 +296,19 @@ export default function KasappLanding() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // HashRouter owns location.hash, so plain href="#features" becomes an
+  // unmatched route (blank page). Scroll programmatically instead.
+  const scrollToId = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const scrollTop = (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const brand = (
-    <a className="brand" href="#">
+    <a className="brand" href="#/" onClick={scrollTop} aria-label="Kasapp home">
       <img src={kasappLogo} alt="Kasapp logo" />
       <span>
         <span className="name">Kasapp</span>
@@ -341,7 +352,7 @@ export default function KasappLanding() {
         <div className="wrap hbar">
           {brand}
           <nav className="main">
-            <a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#voucher">Voucher</a>
+            <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a>
           </nav>
           <div className="hcta">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowBuyModal(true)}>Buy voucher</button>
@@ -413,7 +424,7 @@ export default function KasappLanding() {
               ['/ 03', 'Pay bills', 'Electricity, cable TV and other services. Instant payment, zero stress, receipt in the same thread.', WA_URL],
               ['/ 04', 'Fiat ↔ digital balance', 'Move between naira and your digital balance using familiar Nigerian payment rails and funding vouchers.', '#voucher'],
             ].map(([idx, title, body, href]) => (
-              <a key={idx} className="row rv" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
+              <a key={idx} className="row rv" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : { onClick: scrollToId(href.slice(1)) })}>
                 <span className="idx">{idx}</span><h3>{title}</h3><p>{body}</p><span className="go">→</span>
               </a>
             ))}
@@ -528,7 +539,7 @@ export default function KasappLanding() {
           <div className="f-top">
             {brand}
             <nav className="f-links">
-              <a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a>
+              <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a>
               <a href={TG_URL} target="_blank" rel="noopener">Telegram</a>
               <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer">Docs</a>
               <a href="https://x.com/kasapp_tech" target="_blank" rel="noopener">Community</a>
