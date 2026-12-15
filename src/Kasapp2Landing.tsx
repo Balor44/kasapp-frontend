@@ -1,54 +1,250 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Menu, X, Send, PhoneCall, Zap, ArrowLeftRight, Lock, Key, ShieldCheck,
-  CheckCircle, Sparkles, Copy, Check, ArrowRight, Camera,
-  Mic, Paperclip, CheckCircle2, Sun, Moon
-} from 'lucide-react';
-import { BlockDAGWatermark } from './components/BlockDAGAnimation';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import kasappLogo from './kasapp-logo.jpg';
+import './flagship.css';
 
-const BOT_PHONE_NUMBER = import.meta.env.VITE_WHATSAPP_BOT_NUMBER || '2348000000000';
-const TELEGRAM_BOT_URL = 'https://t.me/MyKasappBot';
+const BOT_PHONE_NUMBER = import.meta.env.VITE_WHATSAPP_BOT_NUMBER || '2349033145136';
+const WA_URL = `https://wa.me/${BOT_PHONE_NUMBER}`;
+const TG_URL = 'https://t.me/MyKasappBot';
 const API_BASE = import.meta.env.VITE_API_URL || 'https://kasapp2-production.up.railway.app/api';
+const MIN_VOUCHER = 3000;
+const PRESETS = [3000, 5000, 10000];
 
+const fmt = (n: number) => n.toLocaleString('en-NG');
+const clockNow = () => {
+  const d = new Date();
+  return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+/* ---------------- chat simulation ---------------- */
+type Msg =
+  | { kind: 'me'; html: React.ReactNode }
+  | { kind: 'bot'; html: React.ReactNode }
+  | { kind: 'typing' }
+  | { kind: 'balance' };
+
+function PhoneSim() {
+  const [app, setApp] = useState<'wa' | 'tg'>('wa');
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [typed, setTyped] = useState('');
+  const [typingInField, setTypingInField] = useState(false);
+  const [presence, setPresence] = useState('online');
+  const [clock, setClock] = useState(clockNow());
+  const [balance, setBalance] = useState(48250);
+  const runRef = useRef(0);
+  const autoRef = useRef(true);
+
+  useEffect(() => {
+    const t = setInterval(() => setClock(clockNow()), 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  const scene = useCallback(async (id: number) => {
+    const alive = () => id === runRef.current;
+    const wait = (ms: number) =>
+      new Promise<boolean>((r) => setTimeout(() => r(alive()), ms));
+    const typeText = async (text: string) => {
+      setTypingInField(true);
+      setTyped('');
+      for (const ch of text) {
+        setTyped((p) => p + ch);
+        if (!(await wait(34 + Math.random() * 46))) return false;
+      }
+      await wait(420);
+      setTyped('');
+      setTypingInField(false);
+      return alive();
+    };
+    const botSays = async (html: React.ReactNode, think = 950) => {
+      setPresence('typing…');
+      setMsgs((m) => [...m, { kind: 'typing' }]);
+      if (!(await wait(think))) return false;
+      setMsgs((m) => [...m.filter((x) => x.kind !== 'typing'), { kind: 'bot', html }]);
+      setPresence('online');
+      return wait(650);
+    };
+
+    setMsgs([]);
+    setBalance(48250);
+    setPresence('online');
+    if (!(await wait(700))) return;
+    if (!(await typeText('Send 2,500 KAS to John'))) return;
+    setMsgs((m) => [...m, { kind: 'me', html: <>Send <span className="amt">2,500 KAS</span> to John</> }]);
+    if (!(await wait(600))) return;
+    if (!(await botSays(<>Sending <b>2,500 KAS</b> to <b>John</b>.<br />Enter your PIN to confirm.</>))) return;
+    if (!(await typeText('••••'))) return;
+    setMsgs((m) => [...m, { kind: 'me', html: '••••' }]);
+    if (!(await wait(500))) return;
+    if (!(await botSays(
+      <>
+        <b>Sent ✓</b>
+        <div className="receipt">
+          <div><span>To</span><b>John</b></div>
+          <div><span>Amount</span><b>2,500 KAS</b></div>
+          <div><span>Status</span><b className="ok">Confirmed · 2s</b></div>
+        </div>
+      </>,
+      800,
+    ))) return;
+    setMsgs((m) => [...m, { kind: 'balance' }]);
+    const from = 48250, to = 45750, t0 = performance.now();
+    const tick = (t: number) => {
+      if (!alive()) return;
+      const p = Math.min(1, (t - t0) / 900);
+      setBalance(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    if (!(await wait(2100))) return;
+    if (!(await typeText('Buy ₦1,000 MTN airtime'))) return;
+    setMsgs((m) => [...m, { kind: 'me', html: <>Buy <span className="amt">₦1,000 MTN</span> airtime</> }]);
+    if (!(await wait(600))) return;
+    if (!(await botSays(<><b>Airtime sent ✓</b><br />₦1,000 MTN credited to your number.</>, 850))) return;
+    await wait(3400);
+  }, []);
+
+  const loop = useCallback(async () => {
+    while (autoRef.current) {
+      const id = ++runRef.current;
+      await scene(id);
+      if (!autoRef.current) return;
+      setApp((a) => (a === 'wa' ? 'tg' : 'wa'));
+    }
+  }, [scene]);
+
+  useEffect(() => {
+    autoRef.current = true;
+    loop();
+    return () => { autoRef.current = false; runRef.current++; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const switchApp = (next: 'wa' | 'tg') => {
+    if (next === app) return;
+    autoRef.current = false;
+    setApp(next);
+    const id = ++runRef.current;
+    (async () => {
+      await scene(id);
+      autoRef.current = true;
+      loop();
+    })();
+  };
+
+  return (
+    <div className="stage rv d1">
+      <div className="phone-wrap">
+        <div className="toggle" role="tablist" aria-label="Choose chat app">
+          <button type="button" className={app === 'wa' ? 'on-wa' : ''} onClick={() => switchApp('wa')}><i />WhatsApp</button>
+          <button type="button" className={app === 'tg' ? 'on-tg' : ''} onClick={() => switchApp('tg')}><i />Telegram</button>
+        </div>
+        <div className="phone">
+          <div className={`screen ${app}`}>
+            <div className="statusbar"><span>{clock}</span><span>5G&nbsp;&nbsp;▰▰▰▱</span></div>
+            <div className="chat-head">
+              <img src={kasappLogo} alt="" />
+              <div className="who"><b>Kasapp</b><span>{presence}</span></div>
+              <div className="icons">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" /></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+              </div>
+            </div>
+            <div className="chat">
+              <div className="day">Today</div>
+              {msgs.map((m, i) => {
+                if (m.kind === 'typing')
+                  return <div key={i} className="typing show"><i /><i /><i /></div>;
+                if (m.kind === 'balance')
+                  return (
+                    <div key={i} className="balance-card show">
+                      <small>Kasapp balance</small>
+                      <div className="bal">{fmt(balance)} <em>KAS</em></div>
+                    </div>
+                  );
+                return (
+                  <div key={i} className={`msg ${m.kind} show`}>
+                    {m.html}
+                    <span className="time">{clock}{m.kind === 'me' && <> <span className="ticks">✓✓</span></>}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="composer">
+              <div className="field">
+                <span>
+                  <span className="typed">{typed}</span>
+                  {typingInField && <span className="caret" />}
+                  {!typingInField && <span>Message</span>}
+                </span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7C8B83" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+              </div>
+              <button type="button" className="send" aria-label="Switch chat app" onClick={() => switchApp(app === 'wa' ? 'tg' : 'wa')}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.6c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p className="sim-caption">Live simulation · <b>{app === 'wa' ? 'WhatsApp' : 'Telegram'}</b> · same wallet, both apps</p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- landing ---------------- */
 export default function KasappLanding() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [phone, setPhone] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [number, setNumber] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
 
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [buyEmail, setBuyEmail] = useState('');
   const [buyPhone, setBuyPhone] = useState('');
-  const [buyAmount, setBuyAmount] = useState<number | ''>(3000);
+  const [buyAmount, setBuyAmount] = useState<number | ''>(5000);
+  const [customSelected, setCustomSelected] = useState(false);
   const [amountError, setAmountError] = useState('');
   const [isInitializing, setIsInitializing] = useState(false);
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const openWhatsAppDirect = () => {
-    window.open(`https://wa.me/${BOT_PHONE_NUMBER}`, '_blank');
-  };
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+      { threshold: 0.14 },
+    );
+    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [status]);
 
-  const openTelegramDirect = () => {
-    window.open(TELEGRAM_BOT_URL, '_blank');
+  const selectPreset = (amt: number) => {
+    setCustomSelected(false);
+    setBuyAmount(amt);
+    setAmountError('');
   };
+  const selectCustom = () => {
+    setCustomSelected(true);
+    if (buyAmount === '' || PRESETS.includes(buyAmount as number)) setBuyAmount('');
+    setAmountError('');
+    setTimeout(() => document.getElementById('custom-amount-input')?.focus(), 50);
+  };
+  const onCustomChange = (v: string) => {
+    const val = v === '' ? '' : parseInt(v.replace(/[^\d]/g, ''), 10);
+    setBuyAmount(val as number | '');
+    if (val !== '' && (val as number) < MIN_VOUCHER) setAmountError(`Minimum amount is ₦${fmt(MIN_VOUCHER)}.`);
+    else setAmountError('');
+  };
+  const amountValid = buyAmount !== '' && buyAmount >= MIN_VOUCHER;
 
   const handlePurchaseVoucher = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (buyAmount === '' || buyAmount < 3000) {
-      setAmountError('Please enter a valid amount of at least ₦3,000.');
+    if (!amountValid) {
+      setAmountError(`Please enter a valid amount of at least ₦${fmt(MIN_VOUCHER)}.`);
       return;
     }
-
     setIsInitializing(true);
     try {
       const res = await fetch(`${API_BASE}/payment/initialize`, {
@@ -59,16 +255,15 @@ export default function KasappLanding() {
           phone: buyPhone,
           amountNaira: Number(buyAmount),
           currency: 'NGN',
-          // Now points to the dedicated success route
           redirect_url: window.location.origin + '/#/success',
         }),
       });
-
       const data = await res.json();
       if (res.ok && data.payment_url) {
+        if (data.reveal_token) sessionStorage.setItem('kasapp_reveal_token', data.reveal_token);
         window.location.href = data.payment_url;
       } else {
-        alert(data.error || 'Failed to initialize Paystack checkout.');
+        alert(data.error || 'Failed to initialize checkout.');
       }
     } catch {
       alert('Network error initializing payment gateway.');
@@ -77,8 +272,8 @@ export default function KasappLanding() {
     }
   };
 
-  const joinWaitlist = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const joinWaitlist = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!phone.trim()) return;
     setStatus('loading');
     try {
@@ -88,495 +283,321 @@ export default function KasappLanding() {
         body: JSON.stringify({ phone }),
       });
       const data = await res.json();
-      if (res.ok) {
-        setStatus('success');
-        setNumber(data.number);
-      } else {
-        setStatus('error');
-        if (data.number) setNumber(data.number);
-      }
+      if (res.ok) { setStatus('success'); setNumber(data.number); }
+      else { setStatus('error'); if (data.number) setNumber(data.number); }
     } catch {
       setStatus('error');
     }
   };
 
   const copyInviteLink = () => {
-    if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.origin);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+    navigator.clipboard.writeText(window.location.origin);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
+
+  const brand = (
+    <a className="brand" href="#">
+      <img src={kasappLogo} alt="Kasapp logo" />
+      <span>
+        <span className="name">Kasapp</span>
+        <span className="tag" style={{ display: 'block' }}>Money · Fast · Simple · Private</span>
+      </span>
+    </a>
+  );
 
   if (status === 'success') {
     return (
-      <div className="min-h-screen bg-[#FBFBFB] dark:bg-[#0B141A] text-[#111827] dark:text-[#E9EDEF] font-sans flex flex-col justify-between relative overflow-hidden transition-colors duration-300">
-        <div className="absolute inset-0 z-0 opacity-40 dark:opacity-20"><BlockDAGWatermark /></div>
-        <header className="relative z-10 container mx-auto px-6 py-6 flex items-center justify-between max-w-6xl">
-          <div className="flex items-center gap-3">
-            <img src={kasappLogo} alt="Kasapp Icon" className="w-10 h-10 rounded-full object-cover mix-blend-multiply dark:mix-blend-normal dark:bg-white dark:p-0.5 shadow-sm border border-gray-200 dark:border-transparent" />
-            <div className="flex flex-col justify-center">
-              <span className="text-xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-none mb-1">Kasapp</span>
-              <span className="text-[9px] font-bold text-[#22C55E] tracking-widest uppercase leading-none">Money. Fast. Simple. Private.</span>
-            </div>
-          </div>
-          <button onClick={() => { setStatus('idle'); setPhone(''); }} className="text-sm font-semibold text-gray-500 dark:text-[#8696A0] hover:text-gray-900 dark:hover:text-white">
-            ← Back to Home
-          </button>
-        </header>
-
-        <main className="relative z-10 container mx-auto px-6 py-12 max-w-xl text-center">
-          <div className="bg-white/95 dark:bg-[#111B21]/95 backdrop-blur-md p-8 md:p-12 rounded-3xl border border-gray-200 dark:border-[#202C33] shadow-xl flex flex-col items-center">
-            <div className="w-16 h-16 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B] text-[#075E54] dark:text-[#E9EDEF] flex items-center justify-center mb-6">
-              <CheckCircle size={36} />
-            </div>
-            <div className="inline-flex items-center gap-1.5 bg-[#D9FDD3] dark:bg-[#005C4B]/50 text-[#075E54] dark:text-[#25D366] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-              <Sparkles size={14} /> You're On The List
-            </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-2">Welcome to Kasapp</h1>
-            <p className="text-gray-600 dark:text-[#8696A0] text-sm mb-6 leading-relaxed">
-              We've registered <strong className="text-gray-900 dark:text-white">{phone}</strong> for early access testing.
+      <div className="flagship success-wrap">
+        <header className="scrolled"><div className="wrap hbar">{brand}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setStatus('idle'); setPhone(''); }}>← Back to Home</button>
+        </div></header>
+        <main className="success-main">
+          <div className="success-card">
+            <p className="kicker" style={{ justifyContent: 'center' }}>You’re on the list</p>
+            <h1>Welcome to <span className="serif" style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, color: 'var(--deep)' }}>Kasapp</span></h1>
+            <p style={{ color: 'var(--ink2)', lineHeight: 1.65, margin: '18px 0' }}>
+              We’ve registered <strong>{phone}</strong> for early access testing.
             </p>
-            <div className="w-full bg-gray-50 dark:bg-[#202C33] border border-gray-200 dark:border-[#2A3942] rounded-2xl p-6 mb-8 text-center">
-              <span className="text-xs uppercase font-bold text-gray-500 dark:text-[#8696A0] tracking-wider block">Your Waitlist Position</span>
-              <span className="text-4xl md:text-5xl font-black text-[#22C55E] mt-1 block">#{number || '1'}</span>
-              <p className="text-xs text-gray-500 dark:text-[#8696A0] mt-2">You will receive a direct WhatsApp message when your access key goes live.</p>
-            </div>
-            <div className="w-full flex flex-col gap-3">
-              <button onClick={copyInviteLink} className="w-full bg-gray-900 dark:bg-[#25D366] text-white dark:text-[#111B21] px-4 py-3.5 rounded-xl font-semibold hover:bg-gray-800 dark:hover:bg-[#1DA851] transition flex items-center justify-center gap-2">
-                {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? "Link Copied!" : "Copy Invite Link"}
-              </button>
-            </div>
+            <p className="hero-meta" style={{ justifyContent: 'center' }}><span>Your waitlist position</span></p>
+            <div className="position">#{number || '1'}</div>
+            <p style={{ color: 'var(--ink3)', fontSize: 14, margin: '10px 0 28px' }}>
+              You will receive a direct WhatsApp message when your access key goes live.
+            </p>
+            <button type="button" className="btn btn-ink" onClick={copyInviteLink} style={{ width: '100%', justifyContent: 'center' }}>
+              {copied ? 'Link Copied!' : 'Copy Invite Link'}
+            </button>
           </div>
         </main>
       </div>
     );
   }
 
+  const stripItems = ['MTN', 'Airtel', 'Glo', '9mobile', 'Electricity', 'Cable TV', 'Send to a phone number', 'Send to a .kas domain', 'Kaspa-fast settlement'];
+
   return (
-    <div className="min-h-screen bg-[#FBFBFB] dark:bg-[#0B141A] text-[#111827] dark:text-[#E9EDEF] font-sans antialiased selection:bg-[#70C7BA] selection:text-white transition-colors duration-300">
-
-      {/* NAVIGATION BAR */}
-      <header className="sticky top-0 z-40 bg-[#FBFBFB]/90 dark:bg-[#0B141A]/90 backdrop-blur-md border-b border-gray-100/80 dark:border-[#202C33] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-
-          <div className="flex items-center gap-3">
-            <img src={kasappLogo} alt="Kasapp Icon" className="w-10 h-10 rounded-full object-cover mix-blend-multiply dark:mix-blend-normal dark:bg-white dark:p-0.5 shadow-sm border border-gray-200 dark:border-transparent" />
-            <div className="flex flex-col justify-center">
-              <span className="text-xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-none mb-1">Kasapp</span>
-              <span className="text-[9px] font-bold text-[#22C55E] tracking-widest uppercase leading-none">Money. Fast. Simple. Private.</span>
-            </div>
-          </div>
-
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-[#8696A0]">
-            <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">Features</button>
-            <button onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">How it Works</button>
-            <button onClick={() => document.getElementById('security')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">Security</button>
+    <div className="flagship">
+      <header id="header" className={scrolled ? 'scrolled' : ''}>
+        <div className="wrap hbar">
+          {brand}
+          <nav className="main">
+            <a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#voucher">Voucher</a>
           </nav>
-
-          <div className="hidden md:flex items-center gap-3">
-            <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              className="p-2.5 rounded-full bg-gray-100 dark:bg-[#202C33] hover:bg-gray-200 dark:hover:bg-[#2A3942] transition-colors"
-            >
-              {isDarkMode ? <Sun size={16} className="text-[#E9EDEF]" /> : <Moon size={16} className="text-gray-800" />}
-            </button>
-
-            <button onClick={() => setShowBuyModal(true)} className="text-sm font-semibold text-gray-700 dark:text-[#E9EDEF] hover:text-gray-900 dark:hover:text-white px-3.5 py-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#202C33] transition-all">
-              Buy Voucher
-            </button>
-            <button onClick={openWhatsAppDirect} className="bg-black dark:bg-[#25D366] hover:bg-gray-800 dark:hover:bg-[#1DA851] text-white dark:text-[#111B21] text-sm font-medium px-5 py-2.5 rounded-full flex items-center gap-2 transition-all shadow-sm">
-              <Send size={14} /> Start on WhatsApp
-            </button>
-            <button onClick={openTelegramDirect} className="bg-[#229ED9] hover:bg-[#1B8AC2] text-white text-sm font-medium px-5 py-2.5 rounded-full flex items-center gap-2 transition-all shadow-sm">
-              <Send size={14} /> Start on Telegram
-            </button>
-          </div>
-
-          <div className="md:hidden flex items-center gap-4">
-             <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              className="p-2 rounded-full bg-gray-100 dark:bg-[#202C33] transition-colors"
-            >
-              {isDarkMode ? <Sun size={16} className="text-[#E9EDEF]" /> : <Moon size={16} className="text-gray-800" />}
-            </button>
-            <button className="text-gray-900 dark:text-white" onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+          <div className="hcta">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowBuyModal(true)}>Buy voucher</button>
+            <a className="btn btn-ink btn-sm" href={WA_URL} target="_blank" rel="noopener"><span className="dot" style={{ background: '#2BD46B' }} />Start chatting</a>
           </div>
         </div>
-
-        {/* Mobile Menu */}
-        {menuOpen && (
-          <div className="md:hidden bg-white dark:bg-[#111B21] border-b border-gray-200 dark:border-[#202C33] px-6 py-4 flex flex-col gap-4 shadow-lg absolute w-full left-0">
-            <button onClick={() => { setMenuOpen(false); document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left text-gray-800 dark:text-[#E9EDEF] font-medium">Features</button>
-            <button onClick={() => { setMenuOpen(false); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left text-gray-800 dark:text-[#E9EDEF] font-medium">How it Works</button>
-            <button onClick={() => { setMenuOpen(false); document.getElementById('security')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left text-gray-800 dark:text-[#E9EDEF] font-medium">Security</button>
-            <hr className="border-gray-100 dark:border-[#2A3942]" />
-            <button onClick={() => { setMenuOpen(false); setShowBuyModal(true); }} className="py-2.5 text-gray-900 dark:text-[#E9EDEF] font-semibold border border-gray-300 dark:border-[#2A3942] rounded-xl">
-              Buy Funding Voucher
-            </button>
-            <button onClick={openWhatsAppDirect} className="py-2.5 bg-black dark:bg-[#25D366] text-white dark:text-[#111B21] font-semibold rounded-xl flex items-center justify-center gap-2">
-               Start on WhatsApp
-            </button>
-            <button onClick={() => { setMenuOpen(false); openTelegramDirect(); }} className="py-2.5 bg-[#229ED9] hover:bg-[#1B8AC2] text-white font-semibold rounded-xl flex items-center justify-center gap-2">
-               <Send size={16} /> Start on Telegram
-            </button>
-          </div>
-        )}
       </header>
 
-      {/* HERO SECTION */}
-      <section className="relative w-full overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none">
-          <BlockDAGWatermark />
+      <div className="hero">
+        <div className="lanes" aria-hidden="true">
+          <div className="lane" style={{ top: '21%' }}><span className="packet" style={{ animationDuration: '17s' }}><i>↗</i>Send KAS</span></div>
+          <div className="lane" style={{ top: '47%' }}><span className="packet" style={{ animationDuration: '23s', animationDelay: '-9s' }}><i>◉</i>Airtime</span></div>
+          <div className="lane" style={{ top: '73%' }}><span className="packet" style={{ animationDuration: '20s', animationDelay: '-15s' }}><i>▦</i>Pay bills</span></div>
         </div>
-
-        <div className="relative z-10 max-w-6xl mx-auto px-6 pt-12 pb-20 lg:pt-16 lg:pb-32">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-
-            <div className="lg:col-span-6 space-y-7">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B]/30 border border-[#25D366]/30 dark:border-[#005C4B] text-[#075E54] dark:text-[#25D366] text-xs font-semibold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
-                Instant Payments. Inside WhatsApp &amp; Telegram.
+        <div className="wrap hero-grid">
+          <div>
+            <span className="eyebrow"><span className="pulse" />Instant payments · WhatsApp &amp; Telegram</span>
+            <h1>
+              <span className="word"><span style={{ animationDelay: '.05s' }}>Your</span></span>{' '}
+              <span className="word"><span style={{ animationDelay: '.13s' }}>money,</span></span><br />
+              <span className="word"><span style={{ animationDelay: '.21s' }}>where</span></span>{' '}
+              <span className="word"><span style={{ animationDelay: '.29s' }}>you</span></span>{' '}
+              <span className="word"><span style={{ animationDelay: '.37s' }}>already</span></span><br />
+              <span className="word"><span className="serif" style={{ animationDelay: '.47s' }}>chat.</span></span>
+            </h1>
+            <p className="lede rv d1">Send funds. Buy airtime. Pay bills. <strong>All directly from WhatsApp and Telegram</strong> — no new app to download, no new password to remember.</p>
+            <div className="hero-ctas rv d2">
+              <a className="btn btn-wa" href={WA_URL} target="_blank" rel="noopener"><span className="dot" />Start on WhatsApp</a>
+              <a className="btn btn-tg" href={TG_URL} target="_blank" rel="noopener"><span className="dot" />Start on Telegram</a>
+            </div>
+            <div className="hero-meta rv d3">
+              <span><b>01</b>&nbsp; No download</span>
+              <span><b>02</b>&nbsp; PIN protected</span>
+              <span><b>03</b>&nbsp; Kaspa-fast settlement</span>
+            </div>
+            <form className="waitlist rv d3" onSubmit={joinWaitlist}>
+              <label htmlFor="wl-phone">Join early access testing</label>
+              <div className="wl-row">
+                <input id="wl-phone" type="tel" required placeholder="WhatsApp number…" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <button className="btn btn-ghost" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Joining…' : 'Join waitlist'}</button>
               </div>
-
-              <h1 className="text-5xl sm:text-6xl font-extrabold text-gray-950 dark:text-white tracking-tight leading-[1.08]">
-                Your money, <br />
-                where you <br />
-                already <span className="text-[#22C55E] dark:text-[#25D366]">chat.</span>
-              </h1>
-
-              <p className="text-lg text-gray-600 dark:text-[#8696A0] font-normal max-w-md leading-relaxed">
-                Send funds. Buy airtime. Pay bills. <br />
-                All directly from WhatsApp.
+              <p className="wl-note">
+                {status === 'error'
+                  ? number ? `You are already registered at position #${number}.` : 'Something went wrong. Please try again.'
+                  : 'We’ll message you on WhatsApp when your access goes live.'}
               </p>
+            </form>
+          </div>
+          <PhoneSim />
+        </div>
+        <div className="strip" aria-hidden="true">
+          <div className="strip-track">
+            {[...stripItems, ...stripItems].map((t, i) => <span key={i}>{t}</span>)}
+          </div>
+        </div>
+      </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button onClick={openWhatsAppDirect} className="bg-black dark:bg-[#25D366] hover:bg-gray-800 dark:hover:bg-[#1DA851] text-white dark:text-[#111B21] font-semibold px-7 py-3.5 rounded-xl flex items-center gap-2.5 shadow-md transition-all">
-                  <Send size={18} /> Start on WhatsApp
-                </button>
-                <button onClick={openTelegramDirect} className="bg-[#229ED9] hover:bg-[#1B8AC2] text-white font-semibold px-7 py-3.5 rounded-xl flex items-center gap-2.5 shadow-md transition-all">
-                  <Send size={18} /> Start on Telegram
-                </button>
-                <button onClick={() => setShowBuyModal(true)} className="px-6 py-3.5 rounded-xl border border-gray-300 dark:border-[#202C33] font-semibold text-gray-800 dark:text-[#E9EDEF] bg-white/80 dark:bg-[#111B21]/80 backdrop-blur-sm hover:bg-gray-100 dark:hover:bg-[#202C33] transition-all flex items-center gap-1.5">
-                  Buy Voucher <ArrowRight size={16} />
-                </button>
-              </div>
+      <section id="features">
+        <div className="wrap">
+          <div className="sec-head">
+            <div className="rv"><p className="kicker">One chat · Real utility</p>
+              <h2>Everything you need,<br />without leaving <span className="serif">the chat.</span></h2></div>
+            <p className="rv d1">Four money jobs, one conversation. Say what you need in plain words — Kasapp confirms with your PIN and settles in seconds.</p>
+          </div>
+          <div className="rows">
+            {[
+              ['/ 01', 'Send funds', 'Send KAS to a Kaspa address, a .kas domain, or a phone number — to anyone, anywhere, whether they have Kasapp yet or not.', WA_URL],
+              ['/ 02', 'Buy airtime & data', 'MTN, Airtel, Glo, 9mobile. Top up yourself or someone else, instantly, mid-conversation.', WA_URL],
+              ['/ 03', 'Pay bills', 'Electricity, cable TV and other services. Instant payment, zero stress, receipt in the same thread.', WA_URL],
+              ['/ 04', 'Fiat ↔ digital balance', 'Move between naira and your digital balance using familiar Nigerian payment rails and funding vouchers.', '#voucher'],
+            ].map(([idx, title, body, href]) => (
+              <a key={idx} className="row rv" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
+                <span className="idx">{idx}</span><h3>{title}</h3><p>{body}</p><span className="go">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              <div className="mt-4 pt-6 border-t border-gray-200/80 dark:border-[#202C33] max-w-md">
-                <p className="text-xs font-bold text-gray-500 dark:text-[#8696A0] mb-2 uppercase tracking-wider">Join early access testing</p>
-                <form onSubmit={joinWaitlist} className="flex flex-col sm:flex-row gap-2">
+      <section id="how" style={{ paddingTop: 20 }}>
+        <div className="wrap">
+          <div className="sec-head">
+            <div className="rv"><p className="kicker">How it works</p>
+              <h2>Digital payments,<br />without the <span className="serif">learning curve.</span></h2></div>
+            <p className="rv d1">If you can send a message, you already know how to use Kasapp. That is the entire onboarding.</p>
+          </div>
+          <div className="beats">
+            <div className="beat rv"><div className="n">one.</div><h3>Open WhatsApp or Telegram</h3><p>No new app download. No complexity. Kasapp lives where your conversations already are.</p><span className="say">“Hi Kasapp”</span></div>
+            <div className="beat rv d1"><div className="n">two.</div><h3>Tell Kasapp what you need</h3><p>Send funds, buy airtime, pay a bill — in your own words, the way you’d text a person.</p><span className="say">“Send 2,500 KAS to John”</span></div>
+            <div className="beat rv d2"><div className="n">three.</div><h3>Confirm with your PIN</h3><p>Kasapp shows the details, you approve, it settles. Receipt lands in the same thread.</p><span className="say">✓ Sent · 2 seconds</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div className="wrap statement rv">
+        <p><span className="dim">You don’t need to know how it works.</span><br />That’s <span className="serif">the point.</span></p>
+      </div>
+
+      <div className="security" id="security">
+        <div className="wrap">
+          <p className="kicker rv">Your money · Your control</p>
+          <h2 className="rv">Built for <span className="serif">security,</span><br />quiet about it.</h2>
+          <p className="sub rv d1">Encryption and PIN protection keep your funds secure and under your control — on every transfer, every bill, every top-up.</p>
+          <div className="sec-grid rv d2">
+            <div className="sec-cell">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              <h3>Encrypted</h3><p>Your transactions are encrypted in transit, and your wallet keys are encrypted at rest.</p>
+            </div>
+            <div className="sec-cell">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" /></svg>
+              <h3>Secure backup</h3><p>Back up your account with your secret phrase and restore it anywhere, securely.</p>
+            </div>
+            <div className="sec-cell">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg>
+              <h3>Protected actions</h3><p>PIN verification on money-out actions, with lockout after repeated wrong attempts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="voucher">
+        <div className="wrap voucher">
+          <div className="rv">
+            <p className="kicker">Funding vouchers</p>
+            <h2>Top up with naira.<br />Spend in <span className="serif">seconds.</span></h2>
+            <p>Buy a funding voucher by card or bank transfer, redeem the code inside WhatsApp or Telegram, and your balance is ready — for sends, airtime, data and bills.</p>
+            <div className="amounts" role="group" aria-label="Voucher amount">
+              {PRESETS.map((amt) => (
+                <button key={amt} type="button" className={!customSelected && buyAmount === amt ? 'sel' : ''} onClick={() => selectPreset(amt)}>
+                  ₦{fmt(amt)}
+                </button>
+              ))}
+              <button type="button" className={customSelected ? 'custom-sel' : ''} onClick={selectCustom}>Custom amount</button>
+            </div>
+            {customSelected && (
+              <div className="custom-amount">
+                <label htmlFor="custom-amount-input">Your amount (minimum ₦{fmt(MIN_VOUCHER)})</label>
+                <div className={`custom-row${amountError ? ' err' : ''}`}>
+                  <span className="naira">₦</span>
                   <input
-                    type="tel"
-                    required
-                    placeholder="WhatsApp number..."
-                    className="flex-1 bg-white dark:bg-[#202C33] border border-gray-300 dark:border-[#2A3942] rounded-xl px-4 py-3 text-sm outline-none focus:border-gray-500 dark:focus:border-[#25D366] shadow-sm dark:text-white transition-colors"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    id="custom-amount-input"
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_VOUCHER}
+                    step={100}
+                    placeholder="e.g. 25,000"
+                    value={buyAmount}
+                    onChange={(e) => onCustomChange(e.target.value)}
                   />
-                  <button
-                    type="submit"
-                    disabled={status === 'loading'}
-                    className="bg-gray-100 dark:bg-[#2A3942] text-gray-900 dark:text-white border border-gray-300 dark:border-[#2A3942] px-5 py-3 rounded-xl font-semibold hover:bg-gray-200 dark:hover:bg-[#374b57] transition-colors text-sm disabled:opacity-50"
-                  >
-                    {status === 'loading' ? 'Joining...' : 'Waitlist'}
-                  </button>
-                </form>
-                {status === 'error' && (
-                  <p className="text-xs text-red-600 dark:text-red-400 font-medium mt-2">
-                    {number ? `You are already registered at position #${number}` : 'Something went wrong. Please try again.'}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Right Hero: WhatsApp CSS Mockup */}
-            <div className="lg:col-span-6 flex justify-center relative pointer-events-none">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full border border-[#22C55E]/10 dark:border-[#25D366]/5 -z-10"></div>
-
-              <div className="w-[320px] sm:w-[340px] bg-white dark:bg-[#111B21] rounded-[3rem] p-3.5 shadow-2xl border-4 border-gray-900 dark:border-[#222E35] ring-1 ring-gray-950/5 relative z-20 transition-colors">
-                <div className="bg-[#EFEAE2] dark:bg-[#0B141A] rounded-[2.3rem] overflow-hidden flex flex-col h-[520px] border border-gray-200/50 dark:border-[#2A3942] transition-colors">
-
-                  {/* Mockup Header */}
-                  <div className="bg-[#075E54] dark:bg-[#202C33] text-white px-4 py-3.5 flex items-center justify-between shadow-sm transition-colors">
-                    <div className="flex items-center gap-3">
-                      <img src={kasappLogo} alt="Kasapp Avatar" className="w-8 h-8 rounded-full object-cover mix-blend-multiply" />
-                      <div>
-                        <h4 className="text-sm font-semibold leading-none dark:text-[#E9EDEF]">Kasapp</h4>
-                        <span className="text-[10px] text-emerald-200 dark:text-[#8696A0]">online</span>
-                      </div>
-                    </div>
-                    <div className="text-white/80 dark:text-[#8696A0] text-xs">⋮</div>
-                  </div>
-
-                  {/* Mockup Chat Body */}
-                  <div className="p-4 flex-1 space-y-3.5 overflow-y-auto font-sans text-xs">
-                    <div className="flex justify-end">
-                      <div className="bg-[#D9FDD3] dark:bg-[#005C4B] text-gray-900 dark:text-[#E9EDEF] p-2.5 rounded-2xl rounded-tr-none shadow-sm max-w-[80%] transition-colors">
-                        <p className="font-medium">Send 5000 to John</p>
-                        <span className="text-[9px] text-gray-500 dark:text-[#8696A0]/80 block text-right mt-1">9:41 AM ✓✓</span>
-                      </div>
-                    </div>
-                    <div className="flex justify-start">
-                      <div className="bg-white dark:bg-[#202C33] text-gray-900 dark:text-[#E9EDEF] p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] border border-gray-100 dark:border-transparent transition-colors">
-                        <p className="font-semibold text-[#075E54] dark:text-[#25D366] flex items-center gap-1 mb-1">
-                          <span className="w-3 h-3 rounded-full bg-[#25D366] inline-block"></span> Kasapp
-                        </p>
-                        <p className="text-gray-600 dark:text-[#E9EDEF]">You're transferring 5,000 to John</p>
-                        <span className="text-[9px] text-gray-400 dark:text-[#8696A0] block text-right mt-1">9:41 AM</span>
-                      </div>
-                    </div>
-                    <div className="flex justify-start">
-                      <div className="bg-white dark:bg-[#202C33] p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[88%] border border-[#25D366]/30 dark:border-[#25D366]/20 transition-colors">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <CheckCircle2 size={16} className="text-[#25D366]" />
-                          <span className="font-bold text-gray-900 dark:text-[#E9EDEF] text-[11px]">Transfer Complete</span>
-                        </div>
-                        <p className="text-[10px] text-gray-500 dark:text-[#8696A0]">Transaction confirmed</p>
-                        <div className="mt-2 pt-2 border-t border-gray-100 dark:border-[#2A3942] text-right text-[9px] text-gray-400 dark:text-[#8696A0]">9:41 AM</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mockup Input */}
-                  <div className="p-2.5 bg-[#F0F2F5] dark:bg-[#202C33] flex items-center gap-2 border-t border-gray-200 dark:border-[#202C33] transition-colors">
-                    <div className="flex-1 bg-white dark:bg-[#2A3942] rounded-full px-3.5 py-1.5 text-[11px] text-gray-400 dark:text-[#8696A0] flex items-center justify-between shadow-inner transition-colors">
-                      <span>Message</span>
-                      <div className="flex items-center gap-2"><Paperclip size={13} /><Camera size={13} /></div>
-                    </div>
-                    <div className="w-7 h-7 rounded-full bg-[#00A884] dark:bg-[#00A884] flex items-center justify-center text-white"><Mic size={13} /></div>
-                  </div>
                 </div>
+                {amountError
+                  ? <p className="amount-error">{amountError}</p>
+                  : <p className="amount-hint">Any amount from ₦{fmt(MIN_VOUCHER)} upward.</p>}
               </div>
+            )}
+          </div>
+          <div className="ticket rv d1">
+            <div className="t-head"><img src={kasappLogo} alt="" /><span>Kasapp funding voucher</span></div>
+            <div className="t-amt">{buyAmount === '' ? '₦—' : `₦${fmt(buyAmount)}`} <em>→ balance</em></div>
+            <div className="t-rows">
+              <div><span>Delivery</span><b>Code, shown once</b></div>
+              <div><span>Redeem in</span><b>WhatsApp or Telegram</b></div>
+              <div><span>Minimum</span><b>₦{fmt(MIN_VOUCHER)}</b></div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES GRID */}
-      <section id="features" className="max-w-6xl mx-auto px-6 py-20 border-t border-gray-100 dark:border-[#202C33] relative z-10 bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
-        <div className="mb-12">
-          <span className="text-xs font-bold tracking-wider text-[#22C55E] dark:text-[#25D366] uppercase">One chat. Real utility.</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-950 dark:text-white mt-2">Everything you need, <br /> without leaving WhatsApp.</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white dark:bg-[#111B21] p-6 rounded-2xl border border-gray-200/70 dark:border-[#202C33] shadow-sm transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-[#D9FDD3] dark:bg-[#005C4B]/40 text-[#075E54] dark:text-[#25D366] flex items-center justify-center mb-5"><Send size={18} /></div>
-            <h3 className="text-base font-bold text-gray-900 dark:text-white mb-2">Send Funds</h3>
-            <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">Send digital funds to anyone instantly across our secure network.</p>
-          </div>
-          <div className="bg-white dark:bg-[#111B21] p-6 rounded-2xl border border-gray-200/70 dark:border-[#202C33] shadow-sm transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5"><PhoneCall size={18} /></div>
-            <h3 className="text-base font-bold text-gray-900 dark:text-white mb-2">Buy Airtime & Data</h3>
-            <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">MTN, Airtel, Glo, 9mobile. Pay for airtime and data instantly.</p>
-          </div>
-          <div className="bg-white dark:bg-[#111B21] p-6 rounded-2xl border border-gray-200/70 dark:border-[#202C33] shadow-sm transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-5"><Zap size={18} /></div>
-            <h3 className="text-base font-bold text-gray-900 dark:text-white mb-2">Pay Bills</h3>
-            <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">Electricity, cable TV, and other services. Instant payment, zero stress.</p>
-          </div>
-          <div className="bg-white dark:bg-[#111B21] p-6 rounded-2xl border border-gray-200/70 dark:border-[#202C33] shadow-sm transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-5"><ArrowLeftRight size={18} /></div>
-            <h3 className="text-base font-bold text-gray-900 dark:text-white mb-2">Fiat ↔ Digital Balance</h3>
-            <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">Move between fiat and your digital balance using familiar Nigerian payment rails.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="max-w-6xl mx-auto px-6 py-20 border-t border-gray-100 dark:border-[#202C33] bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-7 space-y-8">
-            <div>
-              <span className="text-xs font-bold tracking-wider text-[#22C55E] dark:text-[#25D366] uppercase">How it works</span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-950 dark:text-white mt-1">Digital payments without the learning curve.</h2>
-            </div>
-            <div className="space-y-8 pt-4">
-              <div className="flex items-start gap-5">
-                <div className="w-8 h-8 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B]/40 text-[#075E54] dark:text-[#25D366] font-bold text-xs flex items-center justify-center shrink-0">01</div>
-                <div><h4 className="text-sm font-bold text-gray-900 dark:text-white">Open WhatsApp</h4><p className="text-xs text-gray-500 dark:text-[#8696A0] mt-1">No new app download. No complexity.</p></div>
-              </div>
-              <div className="flex items-start gap-5">
-                <div className="w-8 h-8 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B]/40 text-[#075E54] dark:text-[#25D366] font-bold text-xs flex items-center justify-center shrink-0">02</div>
-                <div><h4 className="text-sm font-bold text-gray-900 dark:text-white">Tell Kasapp what you need</h4><p className="text-xs text-gray-500 dark:text-[#8696A0] mt-1">Send funds, buy airtime, pay a bill and more.</p></div>
-              </div>
-              <div className="flex items-start gap-5">
-                <div className="w-8 h-8 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B]/40 text-[#075E54] dark:text-[#25D366] font-bold text-xs flex items-center justify-center shrink-0">03</div>
-                <div><h4 className="text-sm font-bold text-gray-900 dark:text-white">Confirm</h4><p className="text-xs text-gray-500 dark:text-[#8696A0] mt-1">Kasapp handles the rest.</p></div>
-              </div>
-            </div>
-          </div>
-          <div className="lg:col-span-5 bg-white dark:bg-[#111B21] p-8 sm:p-10 rounded-3xl border border-gray-200 dark:border-[#202C33] shadow-sm text-center lg:text-left transition-colors">
-            <h3 className="text-3xl font-extrabold text-gray-900 dark:text-white leading-tight">You don't need <br className="hidden lg:block"/> to know how <br className="hidden lg:block"/> it works.</h3>
-            <p className="text-2xl font-bold text-[#22C55E] dark:text-[#25D366] mt-4">That's the point.</p>
-            <div className="mt-8 border-b-2 border-dotted border-gray-300 dark:border-[#2A3942] w-24 mx-auto lg:mx-0"></div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECURITY SECTION */}
-      <section id="security" className="max-w-6xl mx-auto px-6 py-20 border-t border-gray-100 dark:border-[#202C33] bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
-        <div className="bg-white dark:bg-[#111B21] p-8 sm:p-12 rounded-3xl border border-gray-200 dark:border-[#202C33] shadow-sm transition-colors">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-3">
-              <span className="text-xs font-bold tracking-wider text-[#22C55E] dark:text-[#25D366] uppercase">Your Money. Your Control.</span>
-              <h2 className="text-3xl font-extrabold text-gray-950 dark:text-white">Built for Security.</h2>
-              <p className="text-xs text-gray-500 dark:text-[#8696A0] leading-relaxed">Encryption and PIN protection help keep your funds secure and under your control.</p>
-            </div>
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-gray-50 dark:bg-[#202C33] border border-gray-100 dark:border-transparent transition-colors">
-                <Lock size={18} className="text-[#22C55E] dark:text-[#25D366] mb-3" />
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Encrypted</h4>
-                <p className="text-[11px] text-gray-500 dark:text-[#8696A0] mt-1.5 leading-relaxed">Your transactions are encrypted in transit.</p>
-              </div>
-              <div className="p-5 rounded-2xl bg-gray-50 dark:bg-[#202C33] border border-gray-100 dark:border-transparent transition-colors">
-                <Key size={18} className="text-[#22C55E] dark:text-[#25D366] mb-3" />
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Secure Backup</h4>
-                <p className="text-[11px] text-gray-500 dark:text-[#8696A0] mt-1.5 leading-relaxed">Back up your account and restore it anywhere securely.</p>
-              </div>
-              <div className="p-5 rounded-2xl bg-gray-50 dark:bg-[#202C33] border border-gray-100 dark:border-transparent transition-colors">
-                <ShieldCheck size={18} className="text-[#22C55E] dark:text-[#25D366] mb-3" />
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Protected actions</h4>
-                <p className="text-[11px] text-gray-500 dark:text-[#8696A0] mt-1.5 leading-relaxed">PIN verification for large transfers.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BOTTOM CTA BANNER */}
-      <section className="max-w-6xl mx-auto px-6 pb-20 bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
-        <div className="bg-black dark:bg-[#111B21] text-white p-8 sm:p-12 rounded-3xl shadow-xl border dark:border-[#202C33] flex flex-col md:flex-row items-center justify-between gap-8 transition-colors">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
-            <img src={kasappLogo} alt="Kasapp Icon" className="w-16 h-16 rounded-full object-cover shadow-2xl ring-4 ring-white/90 bg-white" />
-            <div className="text-center sm:text-left mt-1 sm:mt-1.5">
-              <h3 className="text-2xl sm:text-3xl font-extrabold dark:text-white leading-tight mb-1">Built for fast money.</h3>
-              <p className="text-base font-bold text-[#22C55E] tracking-wide">Let's make it useful.</p>
-            </div>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-            <button onClick={openWhatsAppDirect} className="w-full sm:w-auto bg-[#22C55E] dark:bg-[#25D366] hover:bg-[#16A34A] dark:hover:bg-[#1DA851] text-black dark:text-[#111B21] font-bold px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <Send size={16} /> Start on WhatsApp
-            </button>
-            <button onClick={openTelegramDirect} className="w-full sm:w-auto bg-[#229ED9] hover:bg-[#1B8AC2] text-white font-bold px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <Send size={16} /> Start on Telegram
+            <button type="button" className="btn btn-ink" disabled={!amountValid} style={!amountValid ? { opacity: 0.45, cursor: 'not-allowed' } : undefined} onClick={() => setShowBuyModal(true)}>
+              Buy voucher{amountValid ? ` · ₦${fmt(buyAmount as number)}` : ''}
             </button>
           </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-gray-200 dark:border-[#202C33] pt-12 pb-8 bg-[#FBFBFB] dark:bg-[#0B141A] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-center gap-4 text-sm text-gray-500 dark:text-[#8696A0]">
-          <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Docs</a>
-          <a href="https://x.com/kasapp" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Community</a>
-          <a href={TELEGRAM_BOT_URL} target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Telegram</a>
-          <a href="/privacy-policy.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Privacy Policy</a>
-          <a href="/terms.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Terms of Service</a>
-          <a href="mailto:admin@mykasapp.com" className="hover:text-gray-900 dark:hover:text-white font-medium">Contact</a>
+      <div className="wrap final rv">
+        <img src={kasappLogo} alt="Kasapp logo" />
+        <h2>Built for fast money.<br /><span className="serif">Let’s make it useful.</span></h2>
+        <p>Chat. Pay. More. Your first transfer is one message away.</p>
+        <div className="hero-ctas">
+          <a className="btn btn-wa" href={WA_URL} target="_blank" rel="noopener"><span className="dot" />Start on WhatsApp</a>
+          <a className="btn btn-tg" href={TG_URL} target="_blank" rel="noopener"><span className="dot" />Start on Telegram</a>
         </div>
+      </div>
 
-        {/* META-COMPLIANT BUSINESS FOOTER */}
-        <div className="max-w-6xl mx-auto px-6 mt-8 pt-8 border-t border-gray-200/60 dark:border-[#202C33]/60 flex flex-col items-center text-center">
-          <span className="font-bold text-gray-900 dark:text-white text-sm tracking-wide mb-2">Kasapp Technologies</span>
-          <address className="not-italic text-xs text-gray-500 dark:text-[#8696A0] mb-1">
-            No 6, Asata Close, Housing Estate, Enugu, Enugu State, Nigeria
-          </address>
-          <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-1">
-            Email: <a href="mailto:admin@mykasapp.com" className="underline">admin@mykasapp.com</a> | Phone: +234 703 155 1438
-          </p>
-          <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-3">Business Name Registration No. 9775696</p>
-          <p className="text-[10px] text-gray-400 dark:text-[#5B6871]">
-            © 2026 Kasapp Technologies. All rights reserved.
-          </p>
+      <footer>
+        <div className="wrap">
+          <div className="f-top">
+            {brand}
+            <nav className="f-links">
+              <a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a>
+              <a href={TG_URL} target="_blank" rel="noopener">Telegram</a>
+              <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer">Docs</a>
+              <a href="https://x.com/kasapp_tech" target="_blank" rel="noopener">Community</a>
+              <a href="mailto:admin@mykasapp.com">Contact</a>
+              <a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a>
+            </nav>
+          </div>
+          <div className="f-legal">
+            <span><b>Kasapp Technologies</b> · No 6, Asata Close, Housing Estate, Enugu, Enugu State, Nigeria</span>
+            <span>Email: admin@mykasapp.com · Phone: +234 703 155 1438 · Business Name Registration No. 9775696</span>
+            <span>© 2026 Kasapp Technologies. All rights reserved.</span>
+          </div>
         </div>
       </footer>
 
-      {/* ONLINE BUY VOUCHER MODAL */}
       {showBuyModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111B21] rounded-3xl p-6 w-full max-w-md shadow-2xl border dark:border-[#202C33] relative animate-in fade-in zoom-in duration-200">
-            <button onClick={() => setShowBuyModal(false)} className="absolute top-4 right-4 text-gray-400 dark:text-[#8696A0] hover:text-gray-900 dark:hover:text-white p-1 transition-colors">
-              <X size={20} />
-            </button>
-            <div className="flex flex-col items-center gap-3 mb-5 text-center">
-              <img src={kasappLogo} alt="Kasapp Icon" className="w-12 h-12 rounded-full object-cover mix-blend-multiply dark:mix-blend-normal dark:bg-white dark:p-0.5 shadow-sm border border-gray-100 dark:border-transparent" />
-              <div>
-                <h3 className="text-xl font-extrabold text-gray-900 dark:text-white leading-none mb-1.5">Purchase Voucher</h3>
-                <span className="text-[10px] font-bold text-[#22C55E] tracking-widest uppercase leading-none">Money. Fast. Simple. Private.</span>
+        <div className="modal-backdrop" onClick={() => setShowBuyModal(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Purchase voucher">
+            <button type="button" className="close" aria-label="Close" onClick={() => setShowBuyModal(false)}>✕</button>
+            <img src={kasappLogo} alt="" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', mixBlendMode: 'multiply' }} />
+            <h3 style={{ marginTop: 14 }}>Purchase Voucher</h3>
+            <p className="sub">Pay via Card or Bank Transfer to generate a redeemable funding voucher code.</p>
+            <form onSubmit={handlePurchaseVoucher}>
+              <label>Amount (NGN)</label>
+              <div className="presets">
+                {PRESETS.map((amt) => (
+                  <button key={amt} type="button" className={!customSelected && buyAmount === amt ? 'sel' : ''} onClick={() => selectPreset(amt)}>
+                    ₦{fmt(amt)}
+                  </button>
+                ))}
+                <button type="button" className={customSelected ? 'sel' : ''} onClick={selectCustom}>Custom</button>
               </div>
-            </div>
-            <p className="text-xs text-gray-500 dark:text-[#8696A0] mb-5 text-center">Pay via Card or Bank Transfer to generate a redeemable funding voucher code.</p>
-
-            <form onSubmit={handlePurchaseVoucher} className="flex flex-col gap-5">
-              {/* Amount Selection */}
-              <div>
-                <label className="text-xs font-bold text-gray-700 dark:text-[#E9EDEF] block mb-2">Amount (NGN)</label>
-                <div className="flex gap-2 mb-3">
-                  {[3000, 5000, 10000].map(preset => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => { setBuyAmount(preset); setAmountError(''); }}
-                      className={`flex-1 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
-                        buyAmount === preset
-                          ? 'bg-black dark:bg-[#25D366] border-black dark:border-[#25D366] text-white dark:text-[#111B21]'
-                          : 'bg-gray-50 dark:bg-[#202C33] border-gray-200 dark:border-[#2A3942] text-gray-600 dark:text-[#E9EDEF] hover:bg-gray-100 dark:hover:bg-[#2A3942]'
-                      }`}
-                    >
-                      ₦{preset.toLocaleString()}
-                    </button>
-                  ))}
-                </div>
+              {customSelected ? (
+                <>
+                  <input
+                    id="custom-amount-input"
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_VOUCHER}
+                    step={100}
+                    placeholder={`Custom amount (Min ₦${fmt(MIN_VOUCHER)})`}
+                    value={buyAmount}
+                    onChange={(e) => onCustomChange(e.target.value)}
+                    style={{ marginTop: 12 }}
+                  />
+                  {amountError && <p className="amount-error">{amountError}</p>}
+                </>
+              ) : (
                 <input
                   type="number"
-                  placeholder="Custom amount (Min ₦3,000)"
+                  inputMode="numeric"
+                  min={MIN_VOUCHER}
                   value={buyAmount}
-                  onChange={(e) => {
-                    const val = e.target.value ? parseInt(e.target.value, 10) : '';
-                    setBuyAmount(val);
-                    if (val !== '' && val < 3000) setAmountError('Minimum amount is ₦3,000.');
-                    else setAmountError('');
-                  }}
-                  className={`w-full bg-gray-50 dark:bg-[#202C33] border ${amountError ? 'border-red-400 focus:border-red-500' : 'border-gray-300 dark:border-[#2A3942] focus:border-gray-500 dark:focus:border-[#25D366]'} rounded-xl px-4 py-3 text-sm text-gray-900 dark:text-white outline-none transition-colors`}
+                  onChange={(e) => { setCustomSelected(true); onCustomChange(e.target.value); }}
+                  style={{ marginTop: 12 }}
+                  aria-label="Voucher amount in naira"
                 />
-                {amountError && <p className="text-[10px] text-red-500 mt-1.5 font-bold">{amountError}</p>}
-              </div>
-
-              {/* User Details */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-[#E9EDEF] block mb-2">WhatsApp Number</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="08012345678"
-                    value={buyPhone}
-                    onChange={(e) => setBuyPhone(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-[#202C33] border border-gray-300 dark:border-[#2A3942] text-gray-900 dark:text-white rounded-xl px-4 py-3 text-sm outline-none focus:border-gray-500 dark:focus:border-[#25D366] transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-[#E9EDEF] block mb-2">Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="name@example.com"
-                    value={buyEmail}
-                    onChange={(e) => setBuyEmail(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-[#202C33] border border-gray-300 dark:border-[#2A3942] text-gray-900 dark:text-white rounded-xl px-4 py-3 text-sm outline-none focus:border-gray-500 dark:focus:border-[#25D366] transition-colors"
-                  />
-                </div>
-              </div>
-
+              )}
+              <label htmlFor="buy-phone">WhatsApp Number</label>
+              <input id="buy-phone" type="tel" required placeholder="08012345678" value={buyPhone} onChange={(e) => setBuyPhone(e.target.value)} />
+              <label htmlFor="buy-email">Email Address</label>
+              <input id="buy-email" type="email" required placeholder="name@example.com" value={buyEmail} onChange={(e) => setBuyEmail(e.target.value)} />
               <button
                 type="submit"
-                disabled={isInitializing || (buyAmount !== '' && buyAmount < 3000)}
-                className="w-full mt-2 py-4 bg-[#22C55E] dark:bg-[#25D366] hover:bg-[#16A34A] dark:hover:bg-[#1DA851] disabled:opacity-50 text-black dark:text-[#111B21] rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                className="btn btn-ink"
+                disabled={isInitializing || !amountValid}
+                style={{ width: '100%', justifyContent: 'center', marginTop: 24, padding: 16, opacity: isInitializing || !amountValid ? 0.5 : 1 }}
               >
-                {isInitializing ? 'Connecting...' : `Pay ₦${(buyAmount || 0).toLocaleString()} with Paystack`}
+                {isInitializing ? 'Connecting…' : `Pay ₦${fmt(buyAmount === '' ? 0 : buyAmount)}`}
               </button>
             </form>
           </div>
