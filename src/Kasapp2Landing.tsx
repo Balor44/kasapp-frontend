@@ -8,6 +8,7 @@ import { BlockDAGWatermark } from './components/BlockDAGAnimation';
 import kasappLogo from './kasapp-logo.jpg';
 
 const BOT_PHONE_NUMBER = import.meta.env.VITE_WHATSAPP_BOT_NUMBER || '2348000000000';
+const TELEGRAM_BOT_URL = 'https://t.me/MyKasappBot';
 const API_BASE = import.meta.env.VITE_API_URL || 'https://kasapp2-production.up.railway.app/api';
 
 export default function KasappLanding() {
@@ -35,6 +36,10 @@ export default function KasappLanding() {
 
   const openWhatsAppDirect = () => {
     window.open(`https://wa.me/${BOT_PHONE_NUMBER}`, '_blank');
+  };
+
+  const openTelegramDirect = () => {
+    window.open(TELEGRAM_BOT_URL, '_blank');
   };
 
   const handlePurchaseVoucher = async (e: React.FormEvent) => {
@@ -184,6 +189,9 @@ export default function KasappLanding() {
             <button onClick={openWhatsAppDirect} className="bg-black dark:bg-[#25D366] hover:bg-gray-800 dark:hover:bg-[#1DA851] text-white dark:text-[#111B21] text-sm font-medium px-5 py-2.5 rounded-full flex items-center gap-2 transition-all shadow-sm">
               <Send size={14} /> Start on WhatsApp
             </button>
+            <button onClick={openTelegramDirect} className="bg-[#229ED9] hover:bg-[#1B8AC2] text-white text-sm font-medium px-5 py-2.5 rounded-full flex items-center gap-2 transition-all shadow-sm">
+              <Send size={14} /> Start on Telegram
+            </button>
           </div>
 
           <div className="md:hidden flex items-center gap-4">
@@ -212,6 +220,9 @@ export default function KasappLanding() {
             <button onClick={openWhatsAppDirect} className="py-2.5 bg-black dark:bg-[#25D366] text-white dark:text-[#111B21] font-semibold rounded-xl flex items-center justify-center gap-2">
                Start on WhatsApp
             </button>
+            <button onClick={() => { setMenuOpen(false); openTelegramDirect(); }} className="py-2.5 bg-[#229ED9] hover:bg-[#1B8AC2] text-white font-semibold rounded-xl flex items-center justify-center gap-2">
+               <Send size={16} /> Start on Telegram
+            </button>
           </div>
         )}
       </header>
@@ -228,7 +239,7 @@ export default function KasappLanding() {
             <div className="lg:col-span-6 space-y-7">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D9FDD3] dark:bg-[#005C4B]/30 border border-[#25D366]/30 dark:border-[#005C4B] text-[#075E54] dark:text-[#25D366] text-xs font-semibold uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
-                Instant Payments. Inside WhatsApp.
+                Instant Payments. Inside WhatsApp &amp; Telegram.
               </div>
 
               <h1 className="text-5xl sm:text-6xl font-extrabold text-gray-950 dark:text-white tracking-tight leading-[1.08]">
@@ -245,6 +256,9 @@ export default function KasappLanding() {
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <button onClick={openWhatsAppDirect} className="bg-black dark:bg-[#25D366] hover:bg-gray-800 dark:hover:bg-[#1DA851] text-white dark:text-[#111B21] font-semibold px-7 py-3.5 rounded-xl flex items-center gap-2.5 shadow-md transition-all">
                   <Send size={18} /> Start on WhatsApp
+                </button>
+                <button onClick={openTelegramDirect} className="bg-[#229ED9] hover:bg-[#1B8AC2] text-white font-semibold px-7 py-3.5 rounded-xl flex items-center gap-2.5 shadow-md transition-all">
+                  <Send size={18} /> Start on Telegram
                 </button>
                 <button onClick={() => setShowBuyModal(true)} className="px-6 py-3.5 rounded-xl border border-gray-300 dark:border-[#202C33] font-semibold text-gray-800 dark:text-[#E9EDEF] bg-white/80 dark:bg-[#111B21]/80 backdrop-blur-sm hover:bg-gray-100 dark:hover:bg-[#202C33] transition-all flex items-center gap-1.5">
                   Buy Voucher <ArrowRight size={16} />
@@ -444,7 +458,10 @@ export default function KasappLanding() {
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
             <button onClick={openWhatsAppDirect} className="w-full sm:w-auto bg-[#22C55E] dark:bg-[#25D366] hover:bg-[#16A34A] dark:hover:bg-[#1DA851] text-black dark:text-[#111B21] font-bold px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <Send size={16} /> Start using Kasapp
+              <Send size={16} /> Start on WhatsApp
+            </button>
+            <button onClick={openTelegramDirect} className="w-full sm:w-auto bg-[#229ED9] hover:bg-[#1B8AC2] text-white font-bold px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+              <Send size={16} /> Start on Telegram
             </button>
           </div>
         </div>
@@ -455,6 +472,7 @@ export default function KasappLanding() {
         <div className="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-center gap-4 text-sm text-gray-500 dark:text-[#8696A0]">
           <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Docs</a>
           <a href="https://x.com/kasapp" target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Community</a>
+          <a href={TELEGRAM_BOT_URL} target="_blank" rel="noreferrer" className="hover:text-gray-900 dark:hover:text-white font-medium">Telegram</a>
           <a href="/privacy-policy.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Privacy Policy</a>
           <a href="/terms.html" className="hover:text-gray-900 dark:hover:text-white font-medium">Terms of Service</a>
           <a href="mailto:admin@mykasapp.com" className="hover:text-gray-900 dark:hover:text-white font-medium">Contact</a>
