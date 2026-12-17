@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import kasappLogo from './kasapp-logo.jpg';
 import './bills.css';
+import { FaqSection } from './SupportWidget';
 
 const NAV = [
   { id: 'services', label: 'Services' },
@@ -204,8 +205,12 @@ export default function BillsPage() {
             Questions, a missing token or a payment you need traced: reply in the same WhatsApp
             chat, or email us at <a href="mailto:admin@mykasapp.com">admin@mykasapp.com</a> with
             your receipt reference. Support is handled by Kasapp Technologies, and we will always
-            tell you plainly where your order stands.
+            tell you plainly where your order stands. The support assistant on this page answers
+            at any hour, and hands you over to a human on WhatsApp when you need one.
           </p>
+          <div style={{ marginTop: 24 }}>
+            <FaqSection compact />
+          </div>
         </section>
       </main>
 
