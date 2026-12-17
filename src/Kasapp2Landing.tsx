@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import kasappLogo from './kasapp-logo.jpg';
 import './flagship.css';
+import { FaqSection } from './SupportWidget';
 
 const BOT_PHONE_NUMBER = import.meta.env.VITE_WHATSAPP_BOT_NUMBER || '2349033145136';
 const WA_URL = `https://wa.me/${BOT_PHONE_NUMBER}`;
@@ -356,7 +357,7 @@ export default function KasappLanding() {
         <div className="wrap hbar">
           {brand}
           <nav className="main">
-            <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a>
+            <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a><a href="#faq" onClick={scrollToId('faq')}>FAQ</a>
           </nav>
           <div className="hcta">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowBuyModal(true)}>Buy voucher</button>
@@ -528,6 +529,19 @@ export default function KasappLanding() {
         </div>
       </section>
 
+      <section id="faq">
+        <div className="wrap">
+          <div className="sec-head">
+            <div className="rv"><p className="kicker">Support · Around the clock</p>
+              <h2>Questions,<br /><span className="serif">answered.</span></h2></div>
+            <p className="rv d1">Straight answers below, and a support assistant on this page at any hour. If you need a human, the assistant hands you over to the Kasapp team on WhatsApp.</p>
+          </div>
+          <div style={{ maxWidth: 860 }}>
+            <FaqSection />
+          </div>
+        </div>
+      </section>
+
       <div className="wrap final rv">
         <img src={kasappLogo} alt="Kasapp logo" />
         <h2>Built for fast money.<br /><span className="serif">Let’s make it useful.</span></h2>
@@ -543,7 +557,7 @@ export default function KasappLanding() {
           <div className="f-top">
             {brand}
             <nav className="f-links">
-              <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a>
+              <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a><a href="#faq" onClick={scrollToId('faq')}>FAQ</a>
               <a href={TG_URL} target="_blank" rel="noopener">Telegram</a>
               <a href="https://github.com/Balor44/kasapp2/blob/main/README.md" target="_blank" rel="noreferrer">Docs</a>
               <a href="https://x.com/kasapp_tech" target="_blank" rel="noopener">Community</a>

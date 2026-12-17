@@ -1,0 +1,155 @@
+/* Kasapp support widget and FAQ, flagship palette, scoped classes only. */
+
+.support-widget{
+  --paper:#F6F7F1; --ink:#0A2019; --ink2:#43564E; --teal:#70C7BA;
+  --deep:#0B6B4F; --deep2:#07392B; --wa:#1FA855;
+  --line:rgba(10,32,25,.14);
+  font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  position:fixed; right:18px; bottom:18px; z-index:90;
+  display:flex; flex-direction:column; align-items:flex-end; gap:12px;
+}
+.support-widget *{box-sizing:border-box}
+
+.support-bubble{
+  display:inline-flex; align-items:center; gap:9px;
+  background:var(--ink); color:#fff; border:none; cursor:pointer;
+  font:inherit; font-weight:700; font-size:14.5px;
+  padding:14px 22px; border-radius:999px;
+  box-shadow:0 14px 34px rgba(7,57,43,.32);
+  transition:transform .3s cubic-bezier(.22,1,.36,1), background .3s;
+}
+.support-bubble:hover{background:var(--deep2); transform:translateY(-2px)}
+.support-bubble-dot{
+  width:9px; height:9px; border-radius:50%; background:#2BD46B; flex:none;
+  box-shadow:0 0 0 0 rgba(43,212,107,.5); animation:supportPulse 2s infinite;
+}
+@keyframes supportPulse{
+  0%{box-shadow:0 0 0 0 rgba(43,212,107,.45)}
+  70%{box-shadow:0 0 0 8px rgba(43,212,107,0)}
+  100%{box-shadow:0 0 0 0 rgba(43,212,107,0)}
+}
+
+.support-panel{
+  width:min(392px, calc(100vw - 24px));
+  height:min(620px, calc(100dvh - 110px));
+  background:var(--paper); color:var(--ink);
+  border:1px solid var(--line); border-radius:24px; overflow:hidden;
+  display:flex; flex-direction:column;
+  box-shadow:0 28px 70px rgba(7,57,43,.30);
+}
+.support-head{
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px; background:var(--deep2); color:#fff;
+}
+.support-head img{
+  width:40px; height:40px; border-radius:50%; object-fit:cover; flex:none;
+}
+.support-head div{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.support-head strong{font-size:16px; letter-spacing:-.01em}
+.support-head span{font-size:12.5px; color:rgba(255,255,255,.78); display:flex; align-items:center; gap:6px}
+.support-dot{width:8px; height:8px; border-radius:50%; background:#2BD46B; display:inline-block}
+.support-close{
+  background:transparent; border:none; color:#fff; cursor:pointer;
+  font-size:16px; padding:8px; line-height:1;
+}
+
+.support-scroll{
+  flex:1; overflow-y:auto; padding:16px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.support-msg{
+  max-width:86%; padding:11px 14px; border-radius:18px;
+  font-size:14.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.support-msg.assistant{
+  align-self:flex-start; background:#fff; border:1px solid var(--line);
+  border-bottom-left-radius:6px;
+}
+.support-msg.user{
+  align-self:flex-end; background:var(--deep); color:#fff;
+  border-bottom-right-radius:6px;
+}
+.support-msg.typing{color:var(--ink2)}
+
+.support-escalation{
+  align-self:stretch; background:#fff; border:1px solid var(--line);
+  border-radius:18px; padding:16px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.support-escalation strong{font-size:15px}
+.support-escalation p{margin:0; font-size:13.5px; line-height:1.5; color:var(--ink2)}
+.support-escalation label{
+  display:flex; flex-direction:column; gap:5px;
+  font-size:12.5px; font-weight:600; color:var(--ink2);
+}
+.support-escalation input,
+.support-escalation textarea{
+  font:inherit; font-size:14px; color:var(--ink);
+  border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+  background:var(--paper); resize:vertical;
+}
+.support-escalation input:focus,
+.support-escalation textarea:focus{outline:2px solid var(--teal); outline-offset:1px}
+.support-wa-btn{
+  background:var(--wa); color:#fff; border:none; cursor:pointer;
+  font:inherit; font-weight:700; font-size:14.5px;
+  padding:13px 18px; border-radius:999px;
+}
+.support-wa-btn:hover{filter:brightness(1.05)}
+.support-alt a{color:var(--deep); font-weight:600}
+
+.support-quick{
+  display:flex; gap:8px; flex-wrap:wrap; padding:10px 14px 0;
+}
+.support-quick button{
+  font:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+  background:#fff; color:var(--deep); border:1px solid var(--line);
+  border-radius:999px; padding:7px 12px;
+}
+.support-quick button:hover{border-color:var(--deep)}
+.support-quick button:disabled{opacity:.55; cursor:default}
+
+.support-input{
+  display:flex; gap:8px; padding:12px 14px 14px;
+}
+.support-input input{
+  flex:1; min-width:0; font:inherit; font-size:14.5px; color:var(--ink);
+  border:1px solid var(--line); border-radius:999px; padding:12px 16px; background:#fff;
+}
+.support-input input:focus{outline:2px solid var(--teal); outline-offset:1px}
+.support-input button{
+  font:inherit; font-weight:700; font-size:14px; cursor:pointer;
+  background:var(--ink); color:#fff; border:none; border-radius:999px; padding:12px 20px;
+}
+.support-input button:disabled{opacity:.5; cursor:default}
+
+@media(max-width:640px){
+  .support-widget{right:12px; bottom:12px}
+  .support-panel{height:min(600px, calc(100dvh - 96px))}
+}
+
+/* FAQ accordion, used on the landing page and the bills page. */
+.support-faq{
+  font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex; flex-direction:column; gap:10px; text-align:left;
+}
+.support-faq-item{
+  background:#fff; border:1px solid rgba(10,32,25,.14); border-radius:18px;
+  overflow:hidden;
+}
+.support-faq-q{
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:transparent; border:none; cursor:pointer; text-align:left;
+  font:inherit; font-weight:700; font-size:16px; color:#0A2019;
+  padding:18px 20px;
+}
+.support-faq-mark{
+  flex:none; width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center;
+  background:#EFF2E9; color:#0B6B4F; font-size:17px; line-height:1;
+}
+.support-faq-item.open .support-faq-mark{background:#0B6B4F; color:#fff}
+.support-faq-a{
+  margin:0; padding:0 20px 20px;
+  font-size:15px; line-height:1.65; color:#43564E;
+}
