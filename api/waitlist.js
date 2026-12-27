@@ -12,10 +12,11 @@ export default async function handler(req, res) {
   try {
     const r = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Referer: 'https://www.mykasapp.com/', Origin: 'https://www.mykasapp.com', 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36' },
       body: JSON.stringify({
         _subject: 'Kasapp pilot waitlist signup',
         _template: 'table',
+        _url: 'https://www.mykasapp.com/',
         name: String(name).trim(),
         phone: cleanPhone,
         email: String(email).trim(),
