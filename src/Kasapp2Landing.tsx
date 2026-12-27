@@ -287,12 +287,13 @@ export default function KasappLanding() {
     if (!phone.trim() || !wlName.trim()) return;
     setStatus('loading');
     try {
-      const res = await fetch('/api/waitlist', {
+      const res = await fetch('https://formsubmit.co/ajax/kasapp.tech@gmail.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: wlName, phone, email: wlEmail }),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name: wlName, phone, email: wlEmail, _subject: 'Kasapp pilot waitlist signup', _template: 'table', source: 'mykasapp.com waitlist' }),
       });
-      if (res.ok) { setStatus('success'); }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success !== 'false' && data.success !== false) { setStatus('success'); }
       else { setStatus('error'); }
     } catch {
       setStatus('error');
