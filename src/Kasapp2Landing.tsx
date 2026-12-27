@@ -201,6 +201,8 @@ function PhoneSim() {
 export default function KasappLanding() {
   const [scrolled, setScrolled] = useState(false);
   const [phone, setPhone] = useState('');
+  const [wlName, setWlName] = useState('');
+  const [wlEmail, setWlEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [number, setNumber] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -282,17 +284,16 @@ export default function KasappLanding() {
 
   const joinWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone.trim()) return;
+    if (!phone.trim() || !wlName.trim()) return;
     setStatus('loading');
     try {
-      const res = await fetch(`${API_BASE}/waitlist`, {
+      const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ name: wlName, phone, email: wlEmail }),
       });
-      const data = await res.json();
-      if (res.ok) { setStatus('success'); setNumber(data.number); }
-      else { setStatus('error'); if (data.number) setNumber(data.number); }
+      if (res.ok) { setStatus('success'); }
+      else { setStatus('error'); }
     } catch {
       setStatus('error');
     }
@@ -326,7 +327,7 @@ export default function KasappLanding() {
     return (
       <div className="flagship success-wrap">
         <header className="scrolled"><div className="wrap hbar">{brand}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setStatus('idle'); setPhone(''); }}>← Back to Home</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setStatus('idle'); setPhone(''); setWlName(''); setWlEmail(''); }}>← Back to Home</button>
         </div></header>
         <main className="success-main">
           <div className="success-card">
@@ -335,10 +336,8 @@ export default function KasappLanding() {
             <p style={{ color: 'var(--ink2)', lineHeight: 1.65, margin: '18px 0' }}>
               We’ve registered <strong>{phone}</strong> for early access testing.
             </p>
-            <p className="hero-meta" style={{ justifyContent: 'center' }}><span>Your waitlist position</span></p>
-            <div className="position">#{number || '1'}</div>
             <p style={{ color: 'var(--ink3)', fontSize: 14, margin: '10px 0 28px' }}>
-              You will receive a direct WhatsApp message when your access key goes live.
+              The pilot opens to 300 people first. You will receive a direct WhatsApp message when your access goes live.
             </p>
             <button type="button" className="btn btn-ink" onClick={copyInviteLink} style={{ width: '100%', justifyContent: 'center' }}>
               {copied ? 'Link Copied!' : 'Copy Invite Link'}
@@ -357,7 +356,7 @@ export default function KasappLanding() {
         <div className="wrap hbar">
           {brand}
           <nav className="main">
-            <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a><a href="#faq" onClick={scrollToId('faq')}>FAQ</a>
+            <a href="#features" onClick={scrollToId('features')}>Features</a><a href="#how" onClick={scrollToId('how')}>How it works</a><a href="#security" onClick={scrollToId('security')}>Security</a><a href="#voucher" onClick={scrollToId('voucher')}>Voucher</a><a href="#faq" onClick={scrollToId('faq')}>FAQ</a><a href="#waitlist" onClick={scrollToId('waitlist')}>Waitlist</a>
           </nav>
           <div className="hcta">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowBuyModal(true)}>Buy voucher</button>
@@ -394,15 +393,16 @@ export default function KasappLanding() {
               <span><b>03</b>&nbsp; Fast Kaspa settlement</span>
             </div>
             <form className="waitlist rv d3" onSubmit={joinWaitlist}>
-              <label htmlFor="wl-phone">Join early access testing</label>
-              <div className="wl-row">
-                <input id="wl-phone" type="tel" required placeholder="WhatsApp number…" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                <button className="btn btn-ghost" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Joining…' : 'Join waitlist'}</button>
+              <label htmlFor="wl-name">Pilot waitlist · 300 spots</label>
+              <div className="wl-row wl-stack">
+                <input id="wl-name" type="text" required placeholder="Your name" autoComplete="name" value={wlName} onChange={(e) => setWlName(e.target.value)} />
+                <input id="wl-phone" type="tel" required placeholder="WhatsApp number" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <button className="btn btn-ink" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Joining…' : 'Join waitlist'}</button>
               </div>
               <p className="wl-note">
                 {status === 'error'
-                  ? number ? `You are already registered at position #${number}.` : 'Something went wrong. Please try again.'
-                  : 'We’ll message you on WhatsApp when your access goes live.'}
+                  ? 'Something went wrong. Please try again.'
+                  : 'The pilot opens to 300 people first. We’ll message you on WhatsApp when your access goes live.'}
               </p>
             </form>
           </div>
@@ -539,6 +539,25 @@ export default function KasappLanding() {
           <div style={{ maxWidth: 860 }}>
             <FaqSection />
           </div>
+        </div>
+      </section>
+
+      <section id="waitlist">
+        <div className="wrap">
+          <div className="sec-head">
+            <div className="rv"><p className="kicker">Pilot waitlist</p>
+              <h2>300 spots.<br /><span className="serif">First come, first in.</span></h2></div>
+            <p className="rv d1">Kasapp is built and preparing for its pilot. Join the waitlist and we will message you on WhatsApp when your access goes live.</p>
+          </div>
+          <form className="waitlist waitlist-section rv" onSubmit={joinWaitlist}>
+            <div className="wl-grid">
+              <input type="text" required placeholder="Your name" autoComplete="name" aria-label="Your name" value={wlName} onChange={(e) => setWlName(e.target.value)} />
+              <input type="tel" required placeholder="WhatsApp number" autoComplete="tel" aria-label="WhatsApp number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <input type="email" placeholder="Email (optional)" autoComplete="email" aria-label="Email, optional" value={wlEmail} onChange={(e) => setWlEmail(e.target.value)} />
+              <button className="btn btn-ink" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Joining…' : 'Join waitlist'}</button>
+            </div>
+            <p className="wl-note">{status === 'error' ? 'Something went wrong. Please try again.' : 'No spam. One WhatsApp message when your pilot access opens.'}</p>
+          </form>
         </div>
       </section>
 

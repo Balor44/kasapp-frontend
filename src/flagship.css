@@ -337,3 +337,14 @@ footer{border-top:1px solid var(--line);padding:56px 0 44px;margin-top:80px}
 @media(min-width:641px) and (max-width:899px){
   .hbar{height:68px}
 }
+
+/* waitlist section + stacked hero form */
+.wl-stack{flex-wrap:wrap}
+.wl-stack input{flex:1 1 160px}
+.waitlist-section{max-width:860px;margin-top:8px;padding-top:0;border-top:0}
+.wl-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.wl-grid input{background:#fff;border:1px solid var(--line);border-radius:999px;padding:14px 20px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border-color .3s;min-width:0}
+.wl-grid input:focus{border-color:var(--deep)}
+.wl-grid input::placeholder{color:var(--ink3)}
+.wl-grid .btn{justify-content:center}
+@media(min-width:760px){.wl-grid{grid-template-columns:1fr 1fr 1fr auto}}
